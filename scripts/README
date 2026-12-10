@@ -1,0 +1,27 @@
+Steps to plot data using anatomical locations and convergence
+
+1. Use the MATLAB convert_dat_to_mat.m script to save the .dat file
+created by CARLsim into a format readable by Python.
+
+	a. Make sure that convert_dat_to_mat.m is loading the correct file.
+	b. Renaming the original .dat files in the future is important
+	to prevent overwriting old data.
+
+2. Enable to nrn conda environment.
+	conda activate nrn
+
+	a. The base environment is set to install CARLsim so a separate environment
+	is used for plotting/analysis to prevent future errors when CARLsim projects
+	are compiled.
+
+3. Use plot_spikes.py to generate spike plots.
+
+	a. Make sure that the correct .mat files and directories are set.
+	b. Multiple file names can be specified to plot multiple cell types.
+	c. SimulationData.py is a class that contains all of the loading/plotting functions.
+
+4. Explore the cell positions using the plot_positions.py script.
+
+5. Explore convergence connectivity using the plot_connectivity.py script.
+	a. You can change which presynaptic/postsynaptic cell type pair you want to plot.
+	b. You must specify the cell ID of the postsynaptic cell.

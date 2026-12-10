@@ -1,10 +1,6 @@
 # HippoModel
 
-HippoModel is a CARLsim6-based C++ package for running and optimizing large-scale hippocampal spiking neural network models. It currently supports DG, CA3, and CA1 workflows with shared execution, connectivity loading, loss calculation, and Nelder-Mead optimization infrastructure.
-
-This repository is organized so another developer can quickly find where to change neuron parameters, synapse parameters, inputs, connections, optimization targets, and loss settings.
-
-## HippoModel Quick Start Notes
+HippoModel is a CARLsim6-based C++ package for running and optimizing large-scale mechanistic spiking neuronal network models of the rat hippocampus (DG, CA3, CA1). The model includes 25 neuron types, 187 neuron-type to neuron-type connections across three regions. Here are the instruction of how to execute this.
 
 ## Step 1. Configure your region
 

@@ -1,0 +1,1248 @@
+[Network scale] DG 1/5000 (auto), connectivity: runs/20261206_181940_RzlY/data/example_DG_scale5000.h5
+Loading EC_LEC to DG_GC
+Loading EC_LEC to DG_AAC
+Loading EC_LEC to DG_BC
+Loading EC_LEC to DG_BCCCK
+Loading EC_LEC to DG_HICAP
+Loading EC_LEC to DG_MOPP
+Loading EC_LEC to DG_TML
+Loading EC_MEC to DG_GC
+Loading EC_MEC to DG_AAC
+Loading EC_MEC to DG_BC
+Loading EC_MEC to DG_BCCCK
+Loading EC_MEC to DG_HICAP
+Loading EC_MEC to DG_MOPP
+Loading EC_MEC to DG_TML
+Loading DG_GC to DG_MC
+Loading DG_GC to DG_AAC
+Loading DG_GC to DG_BC
+Loading DG_GC to DG_HICAP
+Loading DG_GC to DG_HIPP
+Loading DG_MC to DG_GC
+Loading DG_MC to DG_MC
+Loading DG_MC to DG_AAC
+Loading DG_MC to DG_BC
+Loading DG_MC to DG_HICAP
+Loading DG_MC to DG_HIPP
+Loading DG_AAC to DG_GC
+Loading DG_AAC to DG_MC
+Loading DG_AAC to DG_BCCCK
+Loading DG_BC to DG_GC
+Loading DG_BC to DG_AAC
+Loading DG_BC to DG_BC
+Loading DG_BC to DG_BCCCK
+Loading DG_BC to DG_HICAP
+Loading DG_BCCCK to DG_GC
+Loading DG_BCCCK to DG_AAC
+Loading DG_BCCCK to DG_BC
+Loading DG_BCCCK to DG_BCCCK
+Loading DG_BCCCK to DG_HICAP
+Loading DG_HICAP to DG_GC
+Loading DG_HICAP to DG_AAC
+Loading DG_HICAP to DG_BC
+Loading DG_HICAP to DG_BCCCK
+Loading DG_HICAP to DG_HICAP
+Loading DG_HICAP to DG_TML
+Loading DG_HIPP to DG_GC
+Loading DG_HIPP to DG_AAC
+Loading DG_HIPP to DG_BC
+Loading DG_HIPP to DG_BCCCK
+Loading DG_HIPP to DG_HICAP
+Loading DG_HIPP to DG_MOPP
+Loading DG_HIPP to DG_TML
+Loading DG_MOPP to DG_GC
+Loading DG_MOPP to DG_AAC
+Loading DG_MOPP to DG_BC
+Loading DG_MOPP to DG_BCCCK
+Loading DG_MOPP to DG_HICAP
+Loading DG_MOPP to DG_MOPP
+Loading DG_MOPP to DG_TML
+Loading DG_TML to DG_GC
+Loading DG_TML to DG_MC
+Loading DG_TML to DG_AAC
+Loading DG_TML to DG_BC
+Loading DG_TML to DG_BCCCK
+Loading DG_TML to DG_HICAP
+Loading DG_TML to DG_HIPP
+Loading DG_TML to DG_MOPP
+Loading DG_TML to DG_TML
+Number of IDs classified as supra: 138
+Number of IDs classified as infra: 102
+Created results directory "results/".
+*********************************************************************************
+********************      Welcome to CARLsim 6.0      ***************************
+*********************************************************************************
+
+***************************** Configuring Network ********************************
+Starting CARLsim simulation "DG_NMopt_Corr+Osc" in USER mode
+Random number seed: 42
+Running COBA mode:
+  - AMPA decay time            =    40 ms
+  - NMDA rise time (disabled)  =     0 ms
+  - GABAa decay time           =    24 ms
+  - GABAb rise time (disabled) =     0 ms
+  - GABAb decay time           =   229 ms
+Running COBA mode:
+  - AMPA decay time            =     1 ms
+  - NMDA rise time (disabled)  =     0 ms
+  - GABAa decay time           =     8 ms
+  - GABAb rise time (disabled) =     0 ms
+  - GABAb decay time           =   155 ms
+Running COBA mode:
+  - AMPA decay time            =     1 ms
+  - NMDA rise time (disabled)  =     0 ms
+  - GABAa decay time           =    14 ms
+  - GABAb rise time (disabled) =     0 ms
+  - GABAb decay time           =   180 ms
+Running COBA mode:
+  - AMPA decay time            =     1 ms
+  - NMDA rise time (disabled)  =     0 ms
+  - GABAa decay time           =     9 ms
+  - GABAb rise time (disabled) =     0 ms
+  - GABAb decay time           =   160 ms
+Running COBA mode:
+  - AMPA decay time            =     1 ms
+  - NMDA rise time (disabled)  =     0 ms
+  - GABAa decay time           =    13 ms
+  - GABAb rise time (disabled) =     0 ms
+  - GABAb decay time           =   176 ms
+Running COBA mode:
+  - AMPA decay time            =     1 ms
+  - NMDA rise time (disabled)  =     0 ms
+  - GABAa decay time           =    21 ms
+  - GABAb rise time (disabled) =     0 ms
+  - GABAb decay time           =   213 ms
+Running COBA mode:
+  - AMPA decay time            =     1 ms
+  - NMDA rise time (disabled)  =     0 ms
+  - GABAa decay time           =     6 ms
+  - GABAb rise time (disabled) =     0 ms
+  - GABAb decay time           =   145 ms
+Running COBA mode:
+  - AMPA decay time            =     4 ms
+  - NMDA rise time (disabled)  =     0 ms
+  - GABAa decay time           =    30 ms
+  - GABAb rise time (disabled) =     0 ms
+  - GABAb decay time           =   254 ms
+Running COBA mode:
+  - AMPA decay time            =     1 ms
+  - NMDA rise time (disabled)  =     0 ms
+  - GABAa decay time           =    10 ms
+  - GABAb rise time (disabled) =     0 ms
+  - GABAb decay time           =   164 ms
+Set a nine parameter group!
+Set a nine parameter group!
+Set a nine parameter group!
+Set a nine parameter group!
+Set a nine parameter group!
+Set a nine parameter group!
+Set a nine parameter group!
+Set a nine parameter group!
+Set a nine parameter group!
+
+
+************************** Global Network Configuration *******************************
+The number of neurons in the network (numN) = 1384
+The number of regular neurons in the network (numNReg:numNExcReg:numNInhReg) = 264:250:14
+The number of poisson neurons in the network (numNPois:numNExcPois:numInhPois) = 1120:1120:0
+The maximum axonal delay in the network (maxDelay) = 20
+CUDA devices Configuration:
+  - Number of CUDA devices          =         1
+  - CUDA device ID with max GFLOPs  =         0
+  + Use CUDA device[0]              = Quadro RTX 6000
+  + CUDA Compute Capability (CC)    =       7.5
+Connecting: EC_LEC -> DG_GC
+Conn 1 | src=EC_LEC GID_pre=0 | dst=DG_GC GID_post=1120 | pre=(0,7.96543) post=(-1.25799,8.52194) | dist_mm=1.37559 | velocity=1.36 | delay_ms=1
+Conn 2 | src=EC_LEC GID_pre=0 | dst=DG_GC GID_post=1120 | pre=(0,7.96543) post=(-1.25799,8.52194) | dist_mm=1.37559 | velocity=1.36 | delay_ms=2
+Conn 3 | src=EC_LEC GID_pre=0 | dst=DG_GC GID_post=1120 | pre=(0,7.96543) post=(-1.25799,8.52194) | dist_mm=1.37559 | velocity=1.36 | delay_ms=2
+Conn 4 | src=EC_LEC GID_pre=0 | dst=DG_GC GID_post=1120 | pre=(0,7.96543) post=(-1.25799,8.52194) | dist_mm=1.37559 | velocity=1.36 | delay_ms=1
+Conn 5 | src=EC_LEC GID_pre=0 | dst=DG_GC GID_post=1120 | pre=(0,7.96543) post=(-1.25799,8.52194) | dist_mm=1.37559 | velocity=1.36 | delay_ms=2
+Conn 6 | src=EC_LEC GID_pre=0 | dst=DG_GC GID_post=1120 | pre=(0,7.96543) post=(-1.25799,8.52194) | dist_mm=1.37559 | velocity=1.36 | delay_ms=2
+Conn 7 | src=EC_LEC GID_pre=0 | dst=DG_GC GID_post=1120 | pre=(0,7.96543) post=(-1.25799,8.52194) | dist_mm=1.37559 | velocity=1.36 | delay_ms=2
+Conn 8 | src=EC_LEC GID_pre=0 | dst=DG_GC GID_post=1120 | pre=(0,7.96543) post=(-1.25799,8.52194) | dist_mm=1.37559 | velocity=1.36 | delay_ms=2
+Conn 9 | src=EC_LEC GID_pre=0 | dst=DG_GC GID_post=1120 | pre=(0,7.96543) post=(-1.25799,8.52194) | dist_mm=1.37559 | velocity=1.36 | delay_ms=1
+Conn 10 | src=EC_LEC GID_pre=0 | dst=DG_GC GID_post=1120 | pre=(0,7.96543) post=(-1.25799,8.52194) | dist_mm=1.37559 | velocity=1.36 | delay_ms=1
+Connecting: EC_MEC -> DG_GC
+Connecting: DG_MC -> DG_GC
+Connecting: DG_AAC -> DG_GC
+Connecting: DG_BC -> DG_GC
+Connecting: DG_BCCCK -> DG_GC
+Connecting: DG_HICAP -> DG_GC
+Connecting: DG_HIPP -> DG_GC
+Connecting: DG_MOPP -> DG_GC
+Connecting: DG_TML -> DG_GC
+Connecting: DG_GC -> DG_MC
+Connecting: DG_MC -> DG_MC
+Connecting: DG_AAC -> DG_MC
+Connecting: DG_TML -> DG_MC
+Connecting: EC_LEC -> DG_AAC
+Connecting: EC_MEC -> DG_AAC
+Connecting: DG_GC -> DG_AAC
+Connecting: DG_MC -> DG_AAC
+Connecting: DG_BC -> DG_AAC
+Connecting: DG_BCCCK -> DG_AAC
+Connecting: DG_HICAP -> DG_AAC
+Connecting: DG_HIPP -> DG_AAC
+Connecting: DG_MOPP -> DG_AAC
+Connecting: DG_TML -> DG_AAC
+Connecting: EC_LEC -> DG_BC
+Connecting: EC_MEC -> DG_BC
+Connecting: DG_GC -> DG_BC
+Connecting: DG_MC -> DG_BC
+Connecting: DG_BC -> DG_BC
+Connecting: DG_BCCCK -> DG_BC
+Connecting: DG_HICAP -> DG_BC
+Connecting: DG_HIPP -> DG_BC
+Connecting: DG_MOPP -> DG_BC
+Connecting: DG_TML -> DG_BC
+Connecting: EC_LEC -> DG_BCCCK
+Connecting: EC_MEC -> DG_BCCCK
+Connecting: DG_AAC -> DG_BCCCK
+Connecting: DG_BC -> DG_BCCCK
+Connecting: DG_BCCCK -> DG_BCCCK
+Connecting: DG_HICAP -> DG_BCCCK
+Connecting: DG_HIPP -> DG_BCCCK
+Connecting: DG_MOPP -> DG_BCCCK
+Connecting: DG_TML -> DG_BCCCK
+Connecting: EC_LEC -> DG_HICAP
+Connecting: EC_MEC -> DG_HICAP
+Connecting: DG_GC -> DG_HICAP
+Connecting: DG_MC -> DG_HICAP
+Connecting: DG_BC -> DG_HICAP
+Connecting: DG_BCCCK -> DG_HICAP
+Connecting: DG_HICAP -> DG_HICAP
+Connecting: DG_HIPP -> DG_HICAP
+Connecting: DG_MOPP -> DG_HICAP
+Connecting: DG_TML -> DG_HICAP
+Connecting: DG_GC -> DG_HIPP
+Connecting: DG_MC -> DG_HIPP
+Connecting: DG_TML -> DG_HIPP
+Connecting: EC_LEC -> DG_MOPP
+Connecting: EC_MEC -> DG_MOPP
+Connecting: DG_HIPP -> DG_MOPP
+Connecting: DG_MOPP -> DG_MOPP
+Connecting: DG_TML -> DG_MOPP
+Connecting: EC_LEC -> DG_TML
+Connecting: EC_MEC -> DG_TML
+Connecting: DG_HICAP -> DG_TML
+Connecting: DG_HIPP -> DG_TML
+Connecting: DG_MOPP -> DG_TML
+Connecting: DG_TML -> DG_TML
+
++ Local Network (8)
+|-+ Group List:
+  |-+ Local Group EC_LEC(G:0,L:9): 
+    |- Type                       =    EXCIT_POISSON
+    |- Num of Neurons             =      460
+    |- Start Id                   = (G:264,L:264)
+    |- End Id                     = (G:723,L:723)
+    |- numPostSynapses            =   523040
+    |- numPreSynapses             =        0
+    |- Refractory period          =  0.00000
+  |-+ Local Group EC_MEC(G:1,L:10): 
+    |- Type                       =    EXCIT_POISSON
+    |- Num of Neurons             =      660
+    |- Start Id                   = (G:724,L:724)
+    |- End Id                     = (G:1383,L:1383)
+    |- numPostSynapses            =   423168
+    |- numPreSynapses             =        0
+    |- Refractory period          =  0.00000
+  |-+ Local Group DG_GC(G:2,L:0): 
+    |- Type                       =    EXCIT
+    |- Num of Neurons             =      240
+    |- Start Id                   = (G:0,L:0)
+    |- End Id                     = (G:239,L:239)
+    |- numPostSynapses            =    67725
+    |- numPreSynapses             =  1383584
+  |-+ Local Group DG_MC(G:3,L:1): 
+    |- Type                       =    EXCIT
+    |- Num of Neurons             =       10
+    |- Start Id                   = (G:240,L:240)
+    |- End Id                     = (G:249,L:249)
+    |- numPostSynapses            =   288372
+    |- numPreSynapses             =    40854
+  |-+ Local Group DG_AAC(G:4,L:2): 
+    |- Type                       =    INHIB
+    |- Num of Neurons             =        2
+    |- Start Id                   = (G:250,L:250)
+    |- End Id                     = (G:251,L:251)
+    |- numPostSynapses            =     7049
+    |- numPreSynapses             =    34282
+  |-+ Local Group DG_BC(G:5,L:3): 
+    |- Type                       =    INHIB
+    |- Num of Neurons             =        2
+    |- Start Id                   = (G:252,L:252)
+    |- End Id                     = (G:253,L:253)
+    |- numPostSynapses            =     4189
+    |- numPreSynapses             =    35473
+  |-+ Local Group DG_BCCCK(G:6,L:4): 
+    |- Type                       =    INHIB
+    |- Num of Neurons             =        2
+    |- Start Id                   = (G:254,L:254)
+    |- End Id                     = (G:255,L:255)
+    |- numPostSynapses            =     3574
+    |- numPreSynapses             =    12045
+  |-+ Local Group DG_HICAP(G:7,L:5): 
+    |- Type                       =    INHIB
+    |- Num of Neurons             =        2
+    |- Start Id                   = (G:256,L:256)
+    |- End Id                     = (G:257,L:257)
+    |- numPostSynapses            =    43417
+    |- numPreSynapses             =     7558
+  |-+ Local Group DG_HIPP(G:8,L:6): 
+    |- Type                       =    INHIB
+    |- Num of Neurons             =        2
+    |- Start Id                   = (G:258,L:258)
+    |- End Id                     = (G:259,L:259)
+    |- numPostSynapses            =    36973
+    |- numPreSynapses             =     3862
+  |-+ Local Group DG_MOPP(G:9,L:7): 
+    |- Type                       =    INHIB
+    |- Num of Neurons             =        2
+    |- Start Id                   = (G:260,L:260)
+    |- End Id                     = (G:261,L:261)
+    |- numPostSynapses            =    46301
+    |- numPreSynapses             =     3968
+  |-+ Local Group DG_TML(G:10,L:8): 
+    |- Type                       =    INHIB
+    |- Num of Neurons             =        2
+    |- Start Id                   = (G:262,L:262)
+    |- End Id                     = (G:263,L:263)
+    |- numPostSynapses            =    82228
+    |- numPreSynapses             =     4410
+|-+ Connection List:
+  |-+ Local Connection Id 0: EC_LEC(0) => DG_GC(2)
+    |- Type                       =    FIXED
+    |- Min weight                 =  0.00000
+    |- Max weight                 =  0.47600
+    |- Initial weight             =  0.00000
+    |- Min delay                  =        1
+    |- Max delay                  =        5
+    |- Radius X                   =     0.00
+    |- Radius Y                   =     0.00
+    |- Radius Z                   =     0.00
+    |- Num of synapses            = 495213
+    |- Avg numPreSynapses         =  2063.39
+    |- Avg numPostSynapses        =  1076.55
+  |-+ Local Connection Id 1: EC_MEC(1) => DG_GC(2)
+    |- Type                       =    FIXED
+    |- Min weight                 =  0.00000
+    |- Max weight                 =  1.07100
+    |- Initial weight             =  0.00000
+    |- Min delay                  =        1
+    |- Max delay                  =       20
+    |- Radius X                   =     0.00
+    |- Radius Y                   =     0.00
+    |- Radius Z                   =     0.00
+    |- Num of synapses            = 408677
+    |- Avg numPreSynapses         =  1702.82
+    |- Avg numPostSynapses        =   619.21
+  |-+ Local Connection Id 2: DG_MC(3) => DG_GC(2)
+    |- Type                       =    FIXED
+    |- Min weight                 =  0.00000
+    |- Max weight                 =  0.02000
+    |- Initial weight             =  0.00000
+    |- Min delay                  =        1
+    |- Max delay                  =       20
+    |- Radius X                   =     0.00
+    |- Radius Y                   =     0.00
+    |- Radius Z                   =     0.00
+    |- Num of synapses            = 281107
+    |- Avg numPreSynapses         =  1171.28
+    |- Avg numPostSynapses        = 28110.70
+  |-+ Local Connection Id 3: DG_AAC(4) => DG_GC(2)
+    |- Type                       =    FIXED
+    |- Min weight                 =  0.00000
+    |- Max weight                 =  0.80000
+    |- Initial weight             =  0.00000
+    |- Min delay                  =        1
+    |- Max delay                  =       20
+    |- Radius X                   =     0.00
+    |- Radius Y                   =     0.00
+    |- Radius Z                   =     0.00
+    |- Num of synapses            = 4314
+    |- Avg numPreSynapses         =    17.98
+    |- Avg numPostSynapses        =  2157.00
+  |-+ Local Connection Id 4: DG_BC(5) => DG_GC(2)
+    |- Type                       =    FIXED
+    |- Min weight                 =  0.00000
+    |- Max weight                 =  0.90000
+    |- Initial weight             =  0.00000
+    |- Min delay                  =        1
+    |- Max delay                  =       20
+    |- Radius X                   =     0.00
+    |- Radius Y                   =     0.00
+    |- Radius Z                   =     0.00
+    |- Num of synapses            = 3767
+    |- Avg numPreSynapses         =    15.70
+    |- Avg numPostSynapses        =  1883.50
+  |-+ Local Connection Id 5: DG_BCCCK(6) => DG_GC(2)
+    |- Type                       =    FIXED
+    |- Min weight                 =  0.00000
+    |- Max weight                 =  0.30000
+    |- Initial weight             =  0.00000
+    |- Min delay                  =        1
+    |- Max delay                  =       20
+    |- Radius X                   =     0.00
+    |- Radius Y                   =     0.00
+    |- Radius Z                   =     0.00
+    |- Num of synapses            = 2574
+    |- Avg numPreSynapses         =    10.73
+    |- Avg numPostSynapses        =  1287.00
+  |-+ Local Connection Id 6: DG_HICAP(7) => DG_GC(2)
+    |- Type                       =    FIXED
+    |- Min weight                 =  0.00000
+    |- Max weight                 =  1.03200
+    |- Initial weight             =  0.00000
+    |- Min delay                  =        1
+    |- Max delay                  =       20
+    |- Radius X                   =     0.00
+    |- Radius Y                   =     0.00
+    |- Radius Z                   =     0.00
+    |- Num of synapses            = 41779
+    |- Avg numPreSynapses         =   174.08
+    |- Avg numPostSynapses        = 20889.50
+  |-+ Local Connection Id 7: DG_HIPP(8) => DG_GC(2)
+    |- Type                       =    FIXED
+    |- Min weight                 =  0.00000
+    |- Max weight                 =  0.50000
+    |- Initial weight             =  0.00000
+    |- Min delay                  =        1
+    |- Max delay                  =       20
+    |- Radius X                   =     0.00
+    |- Radius Y                   =     0.00
+    |- Radius Z                   =     0.00
+    |- Num of synapses            = 34706
+    |- Avg numPreSynapses         =   144.61
+    |- Avg numPostSynapses        = 17353.00
+  |-+ Local Connection Id 8: DG_MOPP(9) => DG_GC(2)
+    |- Type                       =    FIXED
+    |- Min weight                 =  0.00000
+    |- Max weight                 =  0.30000
+    |- Initial weight             =  0.00000
+    |- Min delay                  =        1
+    |- Max delay                  =       20
+    |- Radius X                   =     0.00
+    |- Radius Y                   =     0.00
+    |- Radius Z                   =     0.00
+    |- Num of synapses            = 43818
+    |- Avg numPreSynapses         =   182.57
+    |- Avg numPostSynapses        = 21909.00
+  |-+ Local Connection Id 9: DG_TML(10) => DG_GC(2)
+    |- Type                       =    FIXED
+    |- Min weight                 =  0.00000
+    |- Max weight                 =  0.30000
+    |- Initial weight             =  0.00000
+    |- Min delay                  =        1
+    |- Max delay                  =       20
+    |- Radius X                   =     0.00
+    |- Radius Y                   =     0.00
+    |- Radius Z                   =     0.00
+    |- Num of synapses            = 67629
+    |- Avg numPreSynapses         =   281.79
+    |- Avg numPostSynapses        = 33814.50
+  |-+ Local Connection Id 10: DG_GC(2) => DG_MC(3)
+    |- Type                       =    FIXED
+    |- Min weight                 =  0.00000
+    |- Max weight                 =  1.00000
+    |- Initial weight             =  0.00000
+    |- Min delay                  =        1
+    |- Max delay                  =       20
+    |- Radius X                   =     0.00
+    |- Radius Y                   =     0.00
+    |- Radius Z                   =     0.00
+    |- Num of synapses            = 31601
+    |- Avg numPreSynapses         =  3160.10
+    |- Avg numPostSynapses        =   131.67
+  |-+ Local Connection Id 11: DG_MC(3) => DG_MC(3)
+    |- Type                       =    FIXED
+    |- Min weight                 =  0.00000
+    |- Max weight                 =  0.50000
+    |- Initial weight             =  0.00000
+    |- Min delay                  =        1
+    |- Max delay                  =       20
+    |- Radius X                   =     0.00
+    |- Radius Y                   =     0.00
+    |- Radius Z                   =     0.00
+    |- Num of synapses            = 789
+    |- Avg numPreSynapses         =    78.90
+    |- Avg numPostSynapses        =    78.90
+  |-+ Local Connection Id 12: DG_AAC(4) => DG_MC(3)
+    |- Type                       =    FIXED
+    |- Min weight                 =  0.00000
+    |- Max weight                 =  0.70000
+    |- Initial weight             =  0.00000
+    |- Min delay                  =        1
+    |- Max delay                  =       20
+    |- Radius X                   =     0.00
+    |- Radius Y                   =     0.00
+    |- Radius Z                   =     0.00
+    |- Num of synapses            = 2224
+    |- Avg numPreSynapses         =   222.40
+    |- Avg numPostSynapses        =  1112.00
+  |-+ Local Connection Id 13: DG_TML(10) => DG_MC(3)
+    |- Type                       =    FIXED
+    |- Min weight                 =  0.00000
+    |- Max weight                 =  0.20000
+    |- Initial weight             =  0.00000
+    |- Min delay                  =        1
+    |- Max delay                  =       20
+    |- Radius X                   =     0.00
+    |- Radius Y                   =     0.00
+    |- Radius Z                   =     0.00
+    |- Num of synapses            = 6240
+    |- Avg numPreSynapses         =   624.00
+    |- Avg numPostSynapses        =  3120.00
+  |-+ Local Connection Id 14: EC_LEC(0) => DG_AAC(4)
+    |- Type                       =    FIXED
+    |- Min weight                 =  0.00000
+    |- Max weight                 =  0.90000
+    |- Initial weight             =  0.00000
+    |- Min delay                  =        1
+    |- Max delay                  =        4
+    |- Radius X                   =     0.00
+    |- Radius Y                   =     0.00
+    |- Radius Z                   =     0.00
+    |- Num of synapses            = 11963
+    |- Avg numPreSynapses         =  5981.50
+    |- Avg numPostSynapses        =    26.01
+  |-+ Local Connection Id 15: EC_MEC(1) => DG_AAC(4)
+    |- Type                       =    FIXED
+    |- Min weight                 =  0.00000
+    |- Max weight                 =  0.10000
+    |- Initial weight             =  0.00000
+    |- Min delay                  =        1
+    |- Max delay                  =       19
+    |- Radius X                   =     0.00
+    |- Radius Y                   =     0.00
+    |- Radius Z                   =     0.00
+    |- Num of synapses            = 4586
+    |- Avg numPreSynapses         =  2293.00
+    |- Avg numPostSynapses        =     6.95
+  |-+ Local Connection Id 16: DG_GC(2) => DG_AAC(4)
+    |- Type                       =    FIXED
+    |- Min weight                 =  0.00000
+    |- Max weight                 =  2.20000
+    |- Initial weight             =  0.00000
+    |- Min delay                  =        1
+    |- Max delay                  =       20
+    |- Radius X                   =     0.00
+    |- Radius Y                   =     0.00
+    |- Radius Z                   =     0.00
+    |- Num of synapses            = 12883
+    |- Avg numPreSynapses         =  6441.50
+    |- Avg numPostSynapses        =    53.68
+  |-+ Local Connection Id 17: DG_MC(3) => DG_AAC(4)
+    |- Type                       =    FIXED
+    |- Min weight                 =  0.00000
+    |- Max weight                 =  0.03000
+    |- Initial weight             =  0.00000
+    |- Min delay                  =        1
+    |- Max delay                  =       20
+    |- Radius X                   =     0.00
+    |- Radius Y                   =     0.00
+    |- Radius Z                   =     0.00
+    |- Num of synapses            = 3471
+    |- Avg numPreSynapses         =  1735.50
+    |- Avg numPostSynapses        =   347.10
+  |-+ Local Connection Id 18: DG_BC(5) => DG_AAC(4)
+    |- Type                       =    FIXED
+    |- Min weight                 =  0.00000
+    |- Max weight                 =  0.35000
+    |- Initial weight             =  0.00000
+    |- Min delay                  =        1
+    |- Max delay                  =       20
+    |- Radius X                   =     0.00
+    |- Radius Y                   =     0.00
+    |- Radius Z                   =     0.00
+    |- Num of synapses            = 15
+    |- Avg numPreSynapses         =     7.50
+    |- Avg numPostSynapses        =     7.50
+  |-+ Local Connection Id 19: DG_BCCCK(6) => DG_AAC(4)
+    |- Type                       =    FIXED
+    |- Min weight                 =  0.00000
+    |- Max weight                 =  0.60000
+    |- Initial weight             =  0.00000
+    |- Min delay                  =        1
+    |- Max delay                  =       20
+    |- Radius X                   =     0.00
+    |- Radius Y                   =     0.00
+    |- Radius Z                   =     0.00
+    |- Num of synapses            = 6
+    |- Avg numPreSynapses         =     3.00
+    |- Avg numPostSynapses        =     3.00
+  |-+ Local Connection Id 20: DG_HICAP(7) => DG_AAC(4)
+    |- Type                       =    FIXED
+    |- Min weight                 =  0.00000
+    |- Max weight                 =  0.30000
+    |- Initial weight             =  0.00000
+    |- Min delay                  =        1
+    |- Max delay                  =       20
+    |- Radius X                   =     0.00
+    |- Radius Y                   =     0.00
+    |- Radius Z                   =     0.00
+    |- Num of synapses            = 195
+    |- Avg numPreSynapses         =    97.50
+    |- Avg numPostSynapses        =    97.50
+  |-+ Local Connection Id 21: DG_HIPP(8) => DG_AAC(4)
+    |- Type                       =    FIXED
+    |- Min weight                 =  0.00000
+    |- Max weight                 =  0.50000
+    |- Initial weight             =  0.00000
+    |- Min delay                  =        1
+    |- Max delay                  =       20
+    |- Radius X                   =     0.00
+    |- Radius Y                   =     0.00
+    |- Radius Z                   =     0.00
+    |- Num of synapses            = 358
+    |- Avg numPreSynapses         =   179.00
+    |- Avg numPostSynapses        =   179.00
+  |-+ Local Connection Id 22: DG_MOPP(9) => DG_AAC(4)
+    |- Type                       =    FIXED
+    |- Min weight                 =  0.00000
+    |- Max weight                 =  0.50000
+    |- Initial weight             =  0.00000
+    |- Min delay                  =        1
+    |- Max delay                  =       20
+    |- Radius X                   =     0.00
+    |- Radius Y                   =     0.00
+    |- Radius Z                   =     0.00
+    |- Num of synapses            = 313
+    |- Avg numPreSynapses         =   156.50
+    |- Avg numPostSynapses        =   156.50
+  |-+ Local Connection Id 23: DG_TML(10) => DG_AAC(4)
+    |- Type                       =    FIXED
+    |- Min weight                 =  0.00000
+    |- Max weight                 =  0.30000
+    |- Initial weight             =  0.00000
+    |- Min delay                  =        1
+    |- Max delay                  =       20
+    |- Radius X                   =     0.00
+    |- Radius Y                   =     0.00
+    |- Radius Z                   =     0.00
+    |- Num of synapses            = 492
+    |- Avg numPreSynapses         =   246.00
+    |- Avg numPostSynapses        =   246.00
+  |-+ Local Connection Id 24: EC_LEC(0) => DG_BC(5)
+    |- Type                       =    FIXED
+    |- Min weight                 =  0.00000
+    |- Max weight                 =  0.20000
+    |- Initial weight             =  0.00000
+    |- Min delay                  =        1
+    |- Max delay                  =        4
+    |- Radius X                   =     0.00
+    |- Radius Y                   =     0.00
+    |- Radius Z                   =     0.00
+    |- Num of synapses            = 10010
+    |- Avg numPreSynapses         =  5005.00
+    |- Avg numPostSynapses        =    21.76
+  |-+ Local Connection Id 25: EC_MEC(1) => DG_BC(5)
+    |- Type                       =    FIXED
+    |- Min weight                 =  0.00000
+    |- Max weight                 =  0.80000
+    |- Initial weight             =  0.00000
+    |- Min delay                  =        1
+    |- Max delay                  =       15
+    |- Radius X                   =     0.00
+    |- Radius Y                   =     0.00
+    |- Radius Z                   =     0.00
+    |- Num of synapses            = 4564
+    |- Avg numPreSynapses         =  2282.00
+    |- Avg numPostSynapses        =     6.92
+  |-+ Local Connection Id 26: DG_GC(2) => DG_BC(5)
+    |- Type                       =    FIXED
+    |- Min weight                 =  0.00000
+    |- Max weight                 =  2.70000
+    |- Initial weight             =  0.00000
+    |- Min delay                  =        1
+    |- Max delay                  =       20
+    |- Radius X                   =     0.00
+    |- Radius Y                   =     0.00
+    |- Radius Z                   =     0.00
+    |- Num of synapses            = 16376
+    |- Avg numPreSynapses         =  8188.00
+    |- Avg numPostSynapses        =    68.23
+  |-+ Local Connection Id 27: DG_MC(3) => DG_BC(5)
+    |- Type                       =    FIXED
+    |- Min weight                 =  0.00000
+    |- Max weight                 =  0.10000
+    |- Initial weight             =  0.00000
+    |- Min delay                  =        1
+    |- Max delay                  =       20
+    |- Radius X                   =     0.00
+    |- Radius Y                   =     0.00
+    |- Radius Z                   =     0.00
+    |- Num of synapses            = 2524
+    |- Avg numPreSynapses         =  1262.00
+    |- Avg numPostSynapses        =   252.40
+  |-+ Local Connection Id 28: DG_BC(5) => DG_BC(5)
+    |- Type                       =    FIXED
+    |- Min weight                 =  0.00000
+    |- Max weight                 =  0.70000
+    |- Initial weight             =  0.00000
+    |- Min delay                  =        1
+    |- Max delay                  =       20
+    |- Radius X                   =     0.00
+    |- Radius Y                   =     0.00
+    |- Radius Z                   =     0.00
+    |- Num of synapses            = 273
+    |- Avg numPreSynapses         =   136.50
+    |- Avg numPostSynapses        =   136.50
+  |-+ Local Connection Id 29: DG_BCCCK(6) => DG_BC(5)
+    |- Type                       =    FIXED
+    |- Min weight                 =  0.00000
+    |- Max weight                 =  0.50000
+    |- Initial weight             =  0.00000
+    |- Min delay                  =        1
+    |- Max delay                  =       10
+    |- Radius X                   =     0.00
+    |- Radius Y                   =     0.00
+    |- Radius Z                   =     0.00
+    |- Num of synapses            = 2
+    |- Avg numPreSynapses         =     1.00
+    |- Avg numPostSynapses        =     1.00
+  |-+ Local Connection Id 30: DG_HICAP(7) => DG_BC(5)
+    |- Type                       =    FIXED
+    |- Min weight                 =  0.00000
+    |- Max weight                 =  0.80000
+    |- Initial weight             =  0.00000
+    |- Min delay                  =        1
+    |- Max delay                  =       20
+    |- Radius X                   =     0.00
+    |- Radius Y                   =     0.00
+    |- Radius Z                   =     0.00
+    |- Num of synapses            = 208
+    |- Avg numPreSynapses         =   104.00
+    |- Avg numPostSynapses        =   104.00
+  |-+ Local Connection Id 31: DG_HIPP(8) => DG_BC(5)
+    |- Type                       =    FIXED
+    |- Min weight                 =  0.00000
+    |- Max weight                 =  0.40000
+    |- Initial weight             =  0.00000
+    |- Min delay                  =        1
+    |- Max delay                  =       20
+    |- Radius X                   =     0.00
+    |- Radius Y                   =     0.00
+    |- Radius Z                   =     0.00
+    |- Num of synapses            = 297
+    |- Avg numPreSynapses         =   148.50
+    |- Avg numPostSynapses        =   148.50
+  |-+ Local Connection Id 32: DG_MOPP(9) => DG_BC(5)
+    |- Type                       =    FIXED
+    |- Min weight                 =  0.00000
+    |- Max weight                 =  0.40000
+    |- Initial weight             =  0.00000
+    |- Min delay                  =        1
+    |- Max delay                  =       20
+    |- Radius X                   =     0.00
+    |- Radius Y                   =     0.00
+    |- Radius Z                   =     0.00
+    |- Num of synapses            = 176
+    |- Avg numPreSynapses         =    88.00
+    |- Avg numPostSynapses        =    88.00
+  |-+ Local Connection Id 33: DG_TML(10) => DG_BC(5)
+    |- Type                       =    FIXED
+    |- Min weight                 =  0.00000
+    |- Max weight                 =  0.25000
+    |- Initial weight             =  0.00000
+    |- Min delay                  =        1
+    |- Max delay                  =       20
+    |- Radius X                   =     0.00
+    |- Radius Y                   =     0.00
+    |- Radius Z                   =     0.00
+    |- Num of synapses            = 1043
+    |- Avg numPreSynapses         =   521.50
+    |- Avg numPostSynapses        =   521.50
+  |-+ Local Connection Id 34: EC_LEC(0) => DG_BCCCK(6)
+    |- Type                       =    FIXED
+    |- Min weight                 =  0.00000
+    |- Max weight                 =  0.10000
+    |- Initial weight             =  0.00000
+    |- Min delay                  =        1
+    |- Max delay                  =        4
+    |- Radius X                   =     0.00
+    |- Radius Y                   =     0.00
+    |- Radius Z                   =     0.00
+    |- Num of synapses            = 3571
+    |- Avg numPreSynapses         =  1785.50
+    |- Avg numPostSynapses        =     7.76
+  |-+ Local Connection Id 35: EC_MEC(1) => DG_BCCCK(6)
+    |- Type                       =    FIXED
+    |- Min weight                 =  0.00000
+    |- Max weight                 =  0.20000
+    |- Initial weight             =  0.00000
+    |- Min delay                  =        1
+    |- Max delay                  =       18
+    |- Radius X                   =     0.00
+    |- Radius Y                   =     0.00
+    |- Radius Z                   =     0.00
+    |- Num of synapses            = 1642
+    |- Avg numPreSynapses         =   821.00
+    |- Avg numPostSynapses        =     2.49
+  |-+ Local Connection Id 36: DG_AAC(4) => DG_BCCCK(6)
+    |- Type                       =    FIXED
+    |- Min weight                 =  0.00000
+    |- Max weight                 =  0.40000
+    |- Initial weight             =  0.00000
+    |- Min delay                  =        1
+    |- Max delay                  =       20
+    |- Radius X                   =     0.00
+    |- Radius Y                   =     0.00
+    |- Radius Z                   =     0.00
+    |- Num of synapses            = 511
+    |- Avg numPreSynapses         =   255.50
+    |- Avg numPostSynapses        =   255.50
+  |-+ Local Connection Id 37: DG_BC(5) => DG_BCCCK(6)
+    |- Type                       =    FIXED
+    |- Min weight                 =  0.00000
+    |- Max weight                 =  0.20000
+    |- Initial weight             =  0.00000
+    |- Min delay                  =        1
+    |- Max delay                  =       10
+    |- Radius X                   =     0.00
+    |- Radius Y                   =     0.00
+    |- Radius Z                   =     0.00
+    |- Num of synapses            = 14
+    |- Avg numPreSynapses         =     7.00
+    |- Avg numPostSynapses        =     7.00
+  |-+ Local Connection Id 38: DG_BCCCK(6) => DG_BCCCK(6)
+    |- Type                       =    FIXED
+    |- Min weight                 =  0.00000
+    |- Max weight                 =  0.50000
+    |- Initial weight             =  0.00000
+    |- Min delay                  =        1
+    |- Max delay                  =       20
+    |- Radius X                   =     0.00
+    |- Radius Y                   =     0.00
+    |- Radius Z                   =     0.00
+    |- Num of synapses            = 910
+    |- Avg numPreSynapses         =   455.00
+    |- Avg numPostSynapses        =   455.00
+  |-+ Local Connection Id 39: DG_HICAP(7) => DG_BCCCK(6)
+    |- Type                       =    FIXED
+    |- Min weight                 =  0.00000
+    |- Max weight                 =  0.50000
+    |- Initial weight             =  0.00000
+    |- Min delay                  =        1
+    |- Max delay                  =       20
+    |- Radius X                   =     0.00
+    |- Radius Y                   =     0.00
+    |- Radius Z                   =     0.00
+    |- Num of synapses            = 728
+    |- Avg numPreSynapses         =   364.00
+    |- Avg numPostSynapses        =   364.00
+  |-+ Local Connection Id 40: DG_HIPP(8) => DG_BCCCK(6)
+    |- Type                       =    FIXED
+    |- Min weight                 =  0.00000
+    |- Max weight                 =  0.30000
+    |- Initial weight             =  0.00000
+    |- Min delay                  =        1
+    |- Max delay                  =       20
+    |- Radius X                   =     0.00
+    |- Radius Y                   =     0.00
+    |- Radius Z                   =     0.00
+    |- Num of synapses            = 1446
+    |- Avg numPreSynapses         =   723.00
+    |- Avg numPostSynapses        =   723.00
+  |-+ Local Connection Id 41: DG_MOPP(9) => DG_BCCCK(6)
+    |- Type                       =    FIXED
+    |- Min weight                 =  0.00000
+    |- Max weight                 =  0.30000
+    |- Initial weight             =  0.00000
+    |- Min delay                  =        1
+    |- Max delay                  =       20
+    |- Radius X                   =     0.00
+    |- Radius Y                   =     0.00
+    |- Radius Z                   =     0.00
+    |- Num of synapses            = 871
+    |- Avg numPreSynapses         =   435.50
+    |- Avg numPostSynapses        =   435.50
+  |-+ Local Connection Id 42: DG_TML(10) => DG_BCCCK(6)
+    |- Type                       =    FIXED
+    |- Min weight                 =  0.00000
+    |- Max weight                 =  0.24000
+    |- Initial weight             =  0.00000
+    |- Min delay                  =        1
+    |- Max delay                  =       20
+    |- Radius X                   =     0.00
+    |- Radius Y                   =     0.00
+    |- Radius Z                   =     0.00
+    |- Num of synapses            = 2352
+    |- Avg numPreSynapses         =  1176.00
+    |- Avg numPostSynapses        =  1176.00
+  |-+ Local Connection Id 43: EC_LEC(0) => DG_HICAP(7)
+    |- Type                       =    FIXED
+    |- Min weight                 =  0.00000
+    |- Max weight                 =  0.20000
+    |- Initial weight             =  0.00000
+    |- Min delay                  =        1
+    |- Max delay                  =        3
+    |- Radius X                   =     0.00
+    |- Radius Y                   =     0.00
+    |- Radius Z                   =     0.00
+    |- Num of synapses            = 375
+    |- Avg numPreSynapses         =   187.50
+    |- Avg numPostSynapses        =     0.82
+  |-+ Local Connection Id 44: EC_MEC(1) => DG_HICAP(7)
+    |- Type                       =    FIXED
+    |- Min weight                 =  0.00000
+    |- Max weight                 =  0.70000
+    |- Initial weight             =  0.00000
+    |- Min delay                  =        1
+    |- Max delay                  =       16
+    |- Radius X                   =     0.00
+    |- Radius Y                   =     0.00
+    |- Radius Z                   =     0.00
+    |- Num of synapses            = 751
+    |- Avg numPreSynapses         =   375.50
+    |- Avg numPostSynapses        =     1.14
+  |-+ Local Connection Id 45: DG_GC(2) => DG_HICAP(7)
+    |- Type                       =    FIXED
+    |- Min weight                 =  0.00000
+    |- Max weight                 =  0.20000
+    |- Initial weight             =  0.00000
+    |- Min delay                  =        1
+    |- Max delay                  =       20
+    |- Radius X                   =     0.00
+    |- Radius Y                   =     0.00
+    |- Radius Z                   =     0.00
+    |- Num of synapses            = 3935
+    |- Avg numPreSynapses         =  1967.50
+    |- Avg numPostSynapses        =    16.40
+  |-+ Local Connection Id 46: DG_MC(3) => DG_HICAP(7)
+    |- Type                       =    FIXED
+    |- Min weight                 =  0.00000
+    |- Max weight                 =  0.02000
+    |- Initial weight             =  0.00000
+    |- Min delay                  =        1
+    |- Max delay                  =       20
+    |- Radius X                   =     0.00
+    |- Radius Y                   =     0.00
+    |- Radius Z                   =     0.00
+    |- Num of synapses            = 362
+    |- Avg numPreSynapses         =   181.00
+    |- Avg numPostSynapses        =    36.20
+  |-+ Local Connection Id 47: DG_BC(5) => DG_HICAP(7)
+    |- Type                       =    FIXED
+    |- Min weight                 =  0.00000
+    |- Max weight                 =  0.20000
+    |- Initial weight             =  0.00000
+    |- Min delay                  =        1
+    |- Max delay                  =       20
+    |- Radius X                   =     0.00
+    |- Radius Y                   =     0.00
+    |- Radius Z                   =     0.00
+    |- Num of synapses            = 120
+    |- Avg numPreSynapses         =    60.00
+    |- Avg numPostSynapses        =    60.00
+  |-+ Local Connection Id 48: DG_BCCCK(6) => DG_HICAP(7)
+    |- Type                       =    FIXED
+    |- Min weight                 =  0.00000
+    |- Max weight                 =  0.34000
+    |- Initial weight             =  0.00000
+    |- Min delay                  =        1
+    |- Max delay                  =       20
+    |- Radius X                   =     0.00
+    |- Radius Y                   =     0.00
+    |- Radius Z                   =     0.00
+    |- Num of synapses            = 82
+    |- Avg numPreSynapses         =    41.00
+    |- Avg numPostSynapses        =    41.00
+  |-+ Local Connection Id 49: DG_HICAP(7) => DG_HICAP(7)
+    |- Type                       =    FIXED
+    |- Min weight                 =  0.00000
+    |- Max weight                 =  0.30000
+    |- Initial weight             =  0.00000
+    |- Min delay                  =        1
+    |- Max delay                  =       20
+    |- Radius X                   =     0.00
+    |- Radius Y                   =     0.00
+    |- Radius Z                   =     0.00
+    |- Num of synapses            = 465
+    |- Avg numPreSynapses         =   232.50
+    |- Avg numPostSynapses        =   232.50
+  |-+ Local Connection Id 50: DG_HIPP(8) => DG_HICAP(7)
+    |- Type                       =    FIXED
+    |- Min weight                 =  0.00000
+    |- Max weight                 =  0.30000
+    |- Initial weight             =  0.00000
+    |- Min delay                  =        1
+    |- Max delay                  =       20
+    |- Radius X                   =     0.00
+    |- Radius Y                   =     0.00
+    |- Radius Z                   =     0.00
+    |- Num of synapses            = 42
+    |- Avg numPreSynapses         =    21.00
+    |- Avg numPostSynapses        =    21.00
+  |-+ Local Connection Id 51: DG_MOPP(9) => DG_HICAP(7)
+    |- Type                       =    FIXED
+    |- Min weight                 =  0.00000
+    |- Max weight                 =  0.20000
+    |- Initial weight             =  0.00000
+    |- Min delay                  =        1
+    |- Max delay                  =       20
+    |- Radius X                   =     0.00
+    |- Radius Y                   =     0.00
+    |- Radius Z                   =     0.00
+    |- Num of synapses            = 52
+    |- Avg numPreSynapses         =    26.00
+    |- Avg numPostSynapses        =    26.00
+  |-+ Local Connection Id 52: DG_TML(10) => DG_HICAP(7)
+    |- Type                       =    FIXED
+    |- Min weight                 =  0.00000
+    |- Max weight                 =  0.60000
+    |- Initial weight             =  0.00000
+    |- Min delay                  =        1
+    |- Max delay                  =       20
+    |- Radius X                   =     0.00
+    |- Radius Y                   =     0.00
+    |- Radius Z                   =     0.00
+    |- Num of synapses            = 1374
+    |- Avg numPreSynapses         =   687.00
+    |- Avg numPostSynapses        =   687.00
+  |-+ Local Connection Id 53: DG_GC(2) => DG_HIPP(8)
+    |- Type                       =    FIXED
+    |- Min weight                 =  0.00000
+    |- Max weight                 =  0.50000
+    |- Initial weight             =  0.00000
+    |- Min delay                  =        1
+    |- Max delay                  =       19
+    |- Radius X                   =     0.00
+    |- Radius Y                   =     0.00
+    |- Radius Z                   =     0.00
+    |- Num of synapses            = 2930
+    |- Avg numPreSynapses         =  1465.00
+    |- Avg numPostSynapses        =    12.21
+  |-+ Local Connection Id 54: DG_MC(3) => DG_HIPP(8)
+    |- Type                       =    FIXED
+    |- Min weight                 =  0.00000
+    |- Max weight                 =  0.06000
+    |- Initial weight             =  0.00000
+    |- Min delay                  =        1
+    |- Max delay                  =       20
+    |- Radius X                   =     0.00
+    |- Radius Y                   =     0.00
+    |- Radius Z                   =     0.00
+    |- Num of synapses            = 119
+    |- Avg numPreSynapses         =    59.50
+    |- Avg numPostSynapses        =    11.90
+  |-+ Local Connection Id 55: DG_TML(10) => DG_HIPP(8)
+    |- Type                       =    FIXED
+    |- Min weight                 =  0.00000
+    |- Max weight                 =  0.50000
+    |- Initial weight             =  0.00000
+    |- Min delay                  =        1
+    |- Max delay                  =       20
+    |- Radius X                   =     0.00
+    |- Radius Y                   =     0.00
+    |- Radius Z                   =     0.00
+    |- Num of synapses            = 813
+    |- Avg numPreSynapses         =   406.50
+    |- Avg numPostSynapses        =   406.50
+  |-+ Local Connection Id 56: EC_LEC(0) => DG_MOPP(9)
+    |- Type                       =    FIXED
+    |- Min weight                 =  0.00000
+    |- Max weight                 =  0.60000
+    |- Initial weight             =  0.00000
+    |- Min delay                  =        1
+    |- Max delay                  =        3
+    |- Radius X                   =     0.00
+    |- Radius Y                   =     0.00
+    |- Radius Z                   =     0.00
+    |- Num of synapses            = 824
+    |- Avg numPreSynapses         =   412.00
+    |- Avg numPostSynapses        =     1.79
+  |-+ Local Connection Id 57: EC_MEC(1) => DG_MOPP(9)
+    |- Type                       =    FIXED
+    |- Min weight                 =  0.00000
+    |- Max weight                 =  0.20000
+    |- Initial weight             =  0.00000
+    |- Min delay                  =        1
+    |- Max delay                  =       14
+    |- Radius X                   =     0.00
+    |- Radius Y                   =     0.00
+    |- Radius Z                   =     0.00
+    |- Num of synapses            = 1871
+    |- Avg numPreSynapses         =   935.50
+    |- Avg numPostSynapses        =     2.83
+  |-+ Local Connection Id 58: DG_HIPP(8) => DG_MOPP(9)
+    |- Type                       =    FIXED
+    |- Min weight                 =  0.00000
+    |- Max weight                 =  0.56000
+    |- Initial weight             =  0.00000
+    |- Min delay                  =        1
+    |- Max delay                  =       20
+    |- Radius X                   =     0.00
+    |- Radius Y                   =     0.00
+    |- Radius Z                   =     0.00
+    |- Num of synapses            = 52
+    |- Avg numPreSynapses         =    26.00
+    |- Avg numPostSynapses        =    26.00
+  |-+ Local Connection Id 59: DG_MOPP(9) => DG_MOPP(9)
+    |- Type                       =    FIXED
+    |- Min weight                 =  0.00000
+    |- Max weight                 =  0.70000
+    |- Initial weight             =  0.00000
+    |- Min delay                  =        1
+    |- Max delay                  =       20
+    |- Radius X                   =     0.00
+    |- Radius Y                   =     0.00
+    |- Radius Z                   =     0.00
+    |- Num of synapses            = 1056
+    |- Avg numPreSynapses         =   528.00
+    |- Avg numPostSynapses        =   528.00
+  |-+ Local Connection Id 60: DG_TML(10) => DG_MOPP(9)
+    |- Type                       =    FIXED
+    |- Min weight                 =  0.00000
+    |- Max weight                 =  0.60000
+    |- Initial weight             =  0.00000
+    |- Min delay                  =        1
+    |- Max delay                  =       20
+    |- Radius X                   =     0.00
+    |- Radius Y                   =     0.00
+    |- Radius Z                   =     0.00
+    |- Num of synapses            = 165
+    |- Avg numPreSynapses         =    82.50
+    |- Avg numPostSynapses        =    82.50
+  |-+ Local Connection Id 61: EC_LEC(0) => DG_TML(10)
+    |- Type                       =    FIXED
+    |- Min weight                 =  0.00000
+    |- Max weight                 =  0.40000
+    |- Initial weight             =  0.00000
+    |- Min delay                  =        1
+    |- Max delay                  =        3
+    |- Radius X                   =     0.00
+    |- Radius Y                   =     0.00
+    |- Radius Z                   =     0.00
+    |- Num of synapses            = 1084
+    |- Avg numPreSynapses         =   542.00
+    |- Avg numPostSynapses        =     2.36
+  |-+ Local Connection Id 62: EC_MEC(1) => DG_TML(10)
+    |- Type                       =    FIXED
+    |- Min weight                 =  0.00000
+    |- Max weight                 =  0.70000
+    |- Initial weight             =  0.00000
+    |- Min delay                  =        1
+    |- Max delay                  =       14
+    |- Radius X                   =     0.00
+    |- Radius Y                   =     0.00
+    |- Radius Z                   =     0.00
+    |- Num of synapses            = 1077
+    |- Avg numPreSynapses         =   538.50
+    |- Avg numPostSynapses        =     1.63
+  |-+ Local Connection Id 63: DG_HICAP(7) => DG_TML(10)
+    |- Type                       =    FIXED
+    |- Min weight                 =  0.00000
+    |- Max weight                 =  0.90000
+    |- Initial weight             =  0.00000
+    |- Min delay                  =        1
+    |- Max delay                  =       20
+    |- Radius X                   =     0.00
+    |- Radius Y                   =     0.00
+    |- Radius Z                   =     0.00
+    |- Num of synapses            = 42
+    |- Avg numPreSynapses         =    21.00
+    |- Avg numPostSynapses        =    21.00
+  |-+ Local Connection Id 64: DG_HIPP(8) => DG_TML(10)
+    |- Type                       =    FIXED
+    |- Min weight                 =  0.00000
+    |- Max weight                 =  0.70000
+    |- Initial weight             =  0.00000
+    |- Min delay                  =        1
+    |- Max delay                  =       20
+    |- Radius X                   =     0.00
+    |- Radius Y                   =     0.00
+    |- Radius Z                   =     0.00
+    |- Num of synapses            = 72
+    |- Avg numPreSynapses         =    36.00
+    |- Avg numPostSynapses        =    36.00
+  |-+ Local Connection Id 65: DG_MOPP(9) => DG_TML(10)
+    |- Type                       =    FIXED
+    |- Min weight                 =  0.00000
+    |- Max weight                 =  0.80000
+    |- Initial weight             =  0.00000
+    |- Min delay                  =        1
+    |- Max delay                  =       20
+    |- Radius X                   =     0.00
+    |- Radius Y                   =     0.00
+    |- Radius Z                   =     0.00
+    |- Num of synapses            = 15
+    |- Avg numPreSynapses         =     7.50
+    |- Avg numPostSynapses        =     7.50
+  |-+ Local Connection Id 66: DG_TML(10) => DG_TML(10)
+    |- Type                       =    FIXED
+    |- Min weight                 =  0.00000
+    |- Max weight                 =  0.64000
+    |- Initial weight             =  0.00000
+    |- Min delay                  =        1
+    |- Max delay                  =       20
+    |- Radius X                   =     0.00
+    |- Radius Y                   =     0.00
+    |- Radius Z                   =     0.00
+    |- Num of synapses            = 2120
+    |- Avg numPreSynapses         =  1060.00
+    |- Avg numPostSynapses        =  1060.00
+
+*****************      Initializing CPU 0 Runtime      *************************
+SpikeMonitor set for group 1 (EC_MEC)
+SpikeMonitor set for group 0 (EC_LEC)
+SpikeMonitor set for group 2 (DG_GC)
+SpikeMonitor set for group 3 (DG_MC)
+SpikeMonitor set for group 4 (DG_AAC)
+SpikeMonitor set for group 5 (DG_BC)
+SpikeMonitor set for group 6 (DG_BCCCK)
+SpikeMonitor set for group 7 (DG_HICAP)
+SpikeMonitor set for group 8 (DG_HIPP)
+SpikeMonitor set for group 9 (DG_MOPP)
+SpikeMonitor set for group 10 (DG_TML)
+[INIT] Loaded target PSD with 513 bins.
+
+******************** Running the simulation on 0 GPU(s) and 1 CPU(s) ***************************
+
+(t=25.000s) SpikeMonitor for group EC_LEC(0) has 22899 spikes in 25000ms (1.99 +/- 0.28 Hz)
+(t=25.000s) SpikeMonitor for group EC_MEC(1) has 33263 spikes in 25000ms (2.02 +/- 0.29 Hz)
+(t=25.000s) SpikeMonitor for group DG_GC(2) has 6714 spikes in 25000ms (1.12 +/- 0.79 Hz)
+(t=25.000s) SpikeMonitor for group DG_MC(3) has 10 spikes in 25000ms (0.04 +/- 0.05 Hz)
+(t=25.000s) SpikeMonitor for group DG_AAC(4) has 12587 spikes in 25000ms (251.74 +/- 10.61 Hz)
+(t=25.000s) SpikeMonitor for group DG_BC(5) has 914 spikes in 25000ms (18.28 +/- 1.75 Hz)
+(t=25.000s) SpikeMonitor for group DG_BCCCK(6) has 0 spikes in 25000ms (0.00 +/- 0.00 Hz)
+(t=25.000s) SpikeMonitor for group DG_HICAP(7) has 134 spikes in 25000ms (2.68 +/- 0.85 Hz)
+(t=25.000s) SpikeMonitor for group DG_HIPP(8) has 577 spikes in 25000ms (11.54 +/- 3.59 Hz)
+(t=25.000s) SpikeMonitor for group DG_MOPP(9) has 0 spikes in 25000ms (0.00 +/- 0.00 Hz)
+(t=25.000s) SpikeMonitor for group DG_TML(10) has 197 spikes in 25000ms (3.94 +/- 0.42 Hz)
+(t=35.000s) SpikeMonitor for group EC_LEC(0) has 9374 spikes in 10000ms (2.04 +/- 0.45 Hz)
+(t=35.000s) SpikeMonitor for group EC_MEC(1) has 13321 spikes in 10000ms (2.02 +/- 0.45 Hz)
+(t=35.000s) SpikeMonitor for group DG_GC(2) has 2510 spikes in 10000ms (1.05 +/- 0.87 Hz)
+(t=35.000s) SpikeMonitor for group DG_MC(3) has 0 spikes in 10000ms (0.00 +/- 0.00 Hz)
+(t=35.000s) SpikeMonitor for group DG_AAC(4) has 5076 spikes in 10000ms (253.80 +/- 15.56 Hz)
+(t=35.000s) SpikeMonitor for group DG_BC(5) has 349 spikes in 10000ms (17.45 +/- 1.77 Hz)
+(t=35.000s) SpikeMonitor for group DG_BCCCK(6) has 0 spikes in 10000ms (0.00 +/- 0.00 Hz)
+(t=35.000s) SpikeMonitor for group DG_HICAP(7) has 52 spikes in 10000ms (2.60 +/- 0.71 Hz)
+(t=35.000s) SpikeMonitor for group DG_HIPP(8) has 229 spikes in 10000ms (11.45 +/- 3.18 Hz)
+(t=35.000s) SpikeMonitor for group DG_MOPP(9) has 0 spikes in 10000ms (0.00 +/- 0.00 Hz)
+(t=35.000s) SpikeMonitor for group DG_TML(10) has 81 spikes in 10000ms (4.05 +/- 0.07 Hz)
+[measureFRs] DGGC=1.04583 DGMC=0 DGBC=17.45 DGAAC=253.8 DGBCCCK=0 DGHICAP=2.6 DGHIPP=11.45 DGMOPP=0 DGTML=4.05
+DGGC corr=0.663829 window=[25,35)s, , betaRatio=0.249933, gammaRatio=0.342658
+[Training data] "runs/20261206_181940_RzlY/simulate/DG_training_scale5000/evaluations.csv"
+
+
+********************    Simulation Summary      ***************************
+Network Parameters: 	numNeurons = 1384 (numNExcReg:numNInhReg = 18.1:1.0)
+			numSynapses = 1526036
+			maxDelay = 20
+Simulation Mode:	COBA
+Random Seed:		42
+Timing:			Model Simulation Time = 35 sec
+			Actual Execution Time = 5.76 sec
+			Speed Factor (Model/Real) = 6.1 x 
+Average Firing Rate:	2+ms delay = 2.235 Hz
+			1ms delay = 0.000 Hz
+			Overall = 2.235 Hz
+Overall Spike Count Transferred:
+			2+ms delay = 0
+			1ms delay = 0
+Overall Spike Count:	2+ms delay = 108287
+			1ms delay = 0
+			Total = 108287
+*********************************************************************************
+

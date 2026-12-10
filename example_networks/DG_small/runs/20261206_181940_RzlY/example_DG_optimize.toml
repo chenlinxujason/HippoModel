@@ -1,0 +1,95 @@
+# Small DG example network: short Nelder-Mead optimization.
+# Same format as config/hippomodel.toml. run_example.sh replaces runs/20261206_181940_RzlY with a new run folder.
+# Paths are relative to example_networks/DG_small (run_example.sh runs from there).
+
+[paths.DG]
+connectivity_h5 = "runs/20261206_181940_RzlY/data/example_DG_scale5000.h5"
+# "auto" reads the _scaleN suffix of connectivity_h5 (5000: about 1/5000 of the full DG).
+network_scale = "auto"
+output_dir = "runs/20261206_181940_RzlY/optimize"
+target_psd_file = "data_static/target_DGGC_PSD_log_last5sec_singleSeg.txt"
+
+[inputs.DG.EC_LEC]
+file = "runs/20261206_181940_RzlY/data/spk_EC_LEC.dat"
+
+[inputs.DG.EC_MEC]
+file = "runs/20261206_181940_RzlY/data/spk_EC_MEC.dat"
+
+[simulation]
+seed = 42
+num_gpus = 1
+integration_step = 10
+# "CPU" runs the simulation on the CPU; "GPU" is the full-model default. The CARLsim build this
+# project requires is compiled with CUDA and still needs a visible NVIDIA GPU at start-up.
+mode = "CPU"
+
+[optimizer]
+tolerance = 1.0
+# Short run for the example (the full model uses 300).
+max_iterations = 3
+
+# -----------------------------
+# DG target function (same as config/hippomodel.toml)
+# -----------------------------
+[loss.DG]
+# Seconds simulated per objective evaluation (the network keeps running between evaluations;
+# the input spike files are rewound after each one, so they must last Run_Time + Measure_Time).
+Run_Time = 25 # simulated before the recording starts (settling)
+Measure_Time = 10 # recording used for firing rates, correlation and PSD
+
+# Defined the target value and acceptable ranges
+
+targetMeanDGGC = 0.66 # 0.66
+targetMeanDGMC = 0.92 # 1.6; or avg(0.84,1)=0.92
+targetMeanDGBC = 20.0 # unknown, borrow from CA3
+targetMeanDGAAC = 20.0 # unknown, borrow from CA3
+targetMeanDGBCCCK = 5.0 # unknown, borrow from CA3
+targetMeanDGHICAP = 5.0 # unknown, small
+targetMeanDGHIPP = 20.0 # large
+targetMeanDGMOPP = 5.0 # unknown, makeup
+targetMeanDGTML = 5.0 # unknown, borrow from CA3
+
+upperDGGC = 0.92
+lowerDGGC = 0.4 # 0.4-0.92
+upperDGMC = 2.92
+lowerDGMC = 0.84 # 1-2.92; literature: 0.84-1; try 0.84-2.92
+upperDGBC = 25.0
+lowerDGBC = 15.0 # 8-36, try 15.0, 36.0
+upperDGAAC = 25.0
+lowerDGAAC = 15.0 # 8-36, try 15.0, 36.0
+upperDGBCCCK = 8.0
+lowerDGBCCCK = 1.0 # 1-12.5; try 1.0, 8.0
+upperDGHICAP = 8.0
+lowerDGHICAP = 1.0 # 3-26.5, try 1.0, 8.0
+upperDGHIPP = 20.0
+lowerDGHIPP = 4.0 # 1-36; now try 4-36
+upperDGMOPP = 15.0
+lowerDGMOPP = 4.0 # 3-36; try 4.0, 25.0
+upperDGTML = 15.0
+lowerDGTML = 4.0 # 3-36; try 4.0, 25.0
+
+targetGCcorr = 0.2 # baseline: 0.2; low: 0.1; high: 0.8; 0.4 is low enough for 1/10
+targetGCBeta = 0.3 # baseline: 0.3; low: 0.1; high: 0.6
+targetGCGamma = 0.4 # baseline: 0.3; can be higher, 0.4
+targetGCTheta = 0.3 # baseline: 0.298 from real data
+targetGCTwoHz = 0.3
+
+DV_Ymin_Mm = 0.0
+DV_Ymax_Mm = 10.0
+N_Slices = 20
+Bin_Ms = 5
+nShuffle = 3
+Theta_F1 = 4.0
+Theta_F2 = 8.0
+Beta_F1 = 10.0
+Beta_F2 = 19.0
+Gamma_F1 = 24.0
+Gamma_F2 = 55.0
+Ref_F1 = 1.0
+Ref_F2 = 60.0
+Low_F1 = 0.0
+Low_F2 = 2.0
+Weight_Low_Freq = 1.0
+Weight_Theta = 1.0
+Weight_Gamma = 1.0
+Weight_Default = 1.0

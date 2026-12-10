@@ -1,0 +1,414 @@
+// NOTE (2026-12-07, EI schedule selection)
+// Method 1 (All EI) rotates EI starts through the sorted simplex. NelderMead_AllEI.h
+// is an identical copy. Method 2 (Best EI) is in NelderMead_BestEI.h. Include only
+// one of these headers because they define the same functions.
+//
+// Bounded Nelder-Mead with ProgressiveEI (E/I balancing) for DG, CA3 and CA1: rank round-robin EI.
+//
+// Each NM iteration:
+//   1. EI from one vertex chosen by rank in turn: rank 1, 2, ..., n of the re-sorted simplex, then
+//      rank 1 again. Ranks whose vertex is in the firing-rate band (from its latest evaluation) are
+//      skipped; if every vertex is in band, EI is skipped for that iteration. A vertex can start EI
+//      again whenever its rank comes up. EI's best point replaces the worst vertex other than the
+//      start if it is better. If EI returns an existing vertex, nothing is inserted (no simplex
+//      collapse); a lower re-evaluation of that vertex is kept.
+//   2. One NM step (reflection, expansion, contraction or shrink) in the unconstrained z-space;
+//      z is mapped into the bounds with a sine transform for boxed parameters.
+//   3. The best simplex point so far is printed as "Current Best" and passed to
+//      logNMBestSoFarFromCpp, which writes the FR / Corr / Osc of that same evaluation.
+#pragma once
+#define HIPPOMODEL_NELDER_MEAD_ALLEI 1   // lets callers pass the initial vertices' band status
+
+#include <algorithm>
+#include <cmath>
+#include <cstdint>
+#include <functional>
+#include <iostream>
+#include <limits>
+#include <numeric>
+#include <stdexcept>
+#include <unordered_map>
+#include <unordered_set>
+#include <utility>
+#include <vector>
+
+#include "ProgressiveEI.h"
+
+extern void logNMBestSoFarFromCpp(int iteration, const std::vector<double>& params, double bestTotal);
+extern void logNMInitialVertexFromCpp(int iteration, const std::vector<double>& params, double total);
+
+//##############################################################################################
+// Settings (the same for DG, CA3 and CA1)
+//##############################################################################################
+static const int kEILocalIters = 10;   // Up to 10 local steps plus the start re-evaluation (11 simulations total).
+
+// Nelder-Mead coefficients (fixed; the same for every region).
+static const double kNMAlpha = 1.0;   // reflection
+static const double kNMGamma = 2.0;   // expansion
+static const double kNMRho   = 0.5;   // contraction
+static const double kNMSigma = 0.5;   // shrink
+
+//##############################################################################################
+// Helpers
+//##############################################################################################
+inline void printVector(const std::vector<double>& vec, double value) {
+    for (const auto& v : vec) std::cout << v << " ";
+    std::cout << " with Objective: " << value << std::endl;
+}
+
+// Objectives are compared through this key: a NaN loss counts as the worst possible value.
+inline double lossKey(double f) { return std::isnan(f) ? std::numeric_limits<double>::infinity() : f; }
+
+inline void clip(std::vector<double>& x, const std::vector<double>& L, const std::vector<double>& U) {
+    for (size_t i = 0; i < x.size(); ++i) x[i] = std::max(L[i], std::min(x[i], U[i]));
+}
+
+// Index of the worst (largest objective) vertex other than skipIdx.
+inline int worstRemainingIndex(const std::vector<std::pair<std::vector<double>, double>>& simplex_pairs, int skipIdx) {
+    int worst = -1;
+    for (int i = 0; i < static_cast<int>(simplex_pairs.size()); ++i) {
+        if (i == skipIdx) continue;
+        if (worst < 0 || lossKey(simplex_pairs[i].second) > lossKey(simplex_pairs[worst].second)) worst = i;
+    }
+    return worst >= 0 ? worst : static_cast<int>(simplex_pairs.size()) - 1;
+}
+
+// Sort the simplex by objective (labels move with their vertices) and compute the centroid of all
+// vertices except the worst.
+inline void updateSimplexAndCentroid(std::vector<std::pair<std::vector<double>, double>>& simplex_pairs,
+                                     std::vector<int>& labels, std::vector<double>& centroid) {
+    std::vector<size_t> idx(simplex_pairs.size());
+    std::iota(idx.begin(), idx.end(), 0);
+    std::sort(idx.begin(), idx.end(), [&](size_t a, size_t b) {
+        return lossKey(simplex_pairs[a].second) < lossKey(simplex_pairs[b].second);
+    });
+    std::vector<std::pair<std::vector<double>, double>> sorted(simplex_pairs.size());
+    std::vector<int> sortedLabels(simplex_pairs.size());
+    for (size_t i = 0; i < idx.size(); ++i) {
+        sorted[i] = std::move(simplex_pairs[idx[i]]);
+        sortedLabels[i] = labels[idx[i]];
+    }
+    simplex_pairs.swap(sorted);
+    labels.swap(sortedLabels);
+
+    std::fill(centroid.begin(), centroid.end(), 0.0);
+    for (size_t i = 0; i + 1 < simplex_pairs.size(); ++i)
+        for (size_t j = 0; j < centroid.size(); ++j) centroid[j] += simplex_pairs[i].first[j];
+    const double denom = static_cast<double>(std::max<size_t>(1, simplex_pairs.size() - 1));
+    for (double& c : centroid) c /= denom;
+}
+
+//##############################################################################################
+// Bounds reparameterization: NM moves in z-space, the model is evaluated at x(z) inside the bounds.
+//##############################################################################################
+enum class BoundType : uint8_t { Unbounded, LowerOnly, UpperOnly, Boxed, Fixed };
+
+inline BoundType classify(double L, double U) {
+    const bool hasL = std::isfinite(L), hasU = std::isfinite(U);
+    if (hasL && hasU) return (L == U) ? BoundType::Fixed : BoundType::Boxed;
+    if (hasL) return BoundType::LowerOnly;
+    if (hasU) return BoundType::UpperOnly;
+    return BoundType::Unbounded;
+}
+
+inline double softplus(double z) {               // smooth, >= 0
+    if (z > 40) return z;
+    if (z < -40) return std::exp(z);
+    return std::log1p(std::exp(z));
+}
+inline double inv_softplus(double y) {           // inverse of softplus on y > 0
+    const double yy = std::max(y, 1e-12);
+    if (yy > 40) return yy;
+    return std::log(std::exp(yy) - 1.0);
+}
+
+// Boxed: x = L + (U - L) * (sin(z) + 1) / 2 with z clamped to (-pi/2, pi/2). When every vertex crosses
+// the same limit they map to the same bound (see unittest/README.md, "Boxed parameters").
+inline double map_z_to_x(double z, double L, double U, BoundType t) {
+    switch (t) {
+        case BoundType::Boxed: {
+            const double eps = 1e-12;
+            const double zc = std::max(-M_PI_2 + eps, std::min(M_PI_2 - eps, z));
+            return L + (U - L) * (std::sin(zc) + 1.0) * 0.5;
+        }
+        case BoundType::LowerOnly: return L + softplus(z);
+        case BoundType::UpperOnly: return U - softplus(z);
+        case BoundType::Unbounded: return z;
+        case BoundType::Fixed:     return L;
+    }
+    return z;
+}
+
+inline double map_x_to_z(double x, double L, double U, BoundType t) {
+    switch (t) {
+        case BoundType::Boxed: {
+            const double eps = 1e-12;
+            const double w = std::max(eps, std::min(1.0 - eps, (x - L) / (U - L)));
+            return std::asin(2.0 * w - 1.0);
+        }
+        case BoundType::LowerOnly: return inv_softplus(x - L);
+        case BoundType::UpperOnly: return inv_softplus(U - x);
+        case BoundType::Unbounded: return x;
+        case BoundType::Fixed:     return 0.0;
+    }
+    return x;
+}
+
+inline std::vector<double> z_to_x_vec(const std::vector<double>& z, const std::vector<double>& L,
+                                      const std::vector<double>& U, const std::vector<BoundType>& bt) {
+    std::vector<double> x(z.size());
+    for (size_t j = 0; j < z.size(); ++j) x[j] = map_z_to_x(z[j], L[j], U[j], bt[j]);
+    return x;
+}
+
+inline std::vector<double> x_to_z_vec(const std::vector<double>& x, const std::vector<double>& L,
+                                      const std::vector<double>& U, const std::vector<BoundType>& bt) {
+    std::vector<double> z(x.size());
+    for (size_t j = 0; j < x.size(); ++j) z[j] = map_x_to_z(x[j], L[j], U[j], bt[j]);
+    return z;
+}
+
+// True when two parameter vectors are equal within a relative tolerance (for roundoff). The loss cannot
+// be used for this: re-simulating the same parameters gives a different loss.
+inline bool sameParameters(const std::vector<double>& a, const std::vector<double>& b, double relTol = 1e-9) {
+    if (a.size() != b.size()) return false;
+    for (size_t j = 0; j < a.size(); ++j) {
+        const double scale = std::max(1.0, std::max(std::fabs(a[j]), std::fabs(b[j])));
+        if (!(std::fabs(a[j] - b[j]) <= relTol * scale)) return false;
+    }
+    return true;
+}
+
+//##############################################################################################
+// Nelder-Mead with EI
+//##############################################################################################
+// simplex: initial vertices in x-space. initObj: their objectives if already evaluated (same order).
+// Throws std::invalid_argument unless there are at least two vertices of the same nonzero
+// dimension and both bound vectors have one entry per parameter.
+// Returns the best point found. Stops when the best objective is <= tolerance or after maxIterations
+// (the initial evaluation counts as iteration 1).
+inline std::vector<double> nelderMead(
+    const std::function<double(const std::vector<double>&, bool)>& func,
+    std::vector<std::vector<double>> simplex,
+    const std::vector<double>& lowerBounds,
+    const std::vector<double>& upperBounds,
+    double tolerance, int maxIterations,
+    const std::vector<double>* initObj = nullptr,
+    const std::vector<bool>* initInBand = nullptr)   // band status of the initObj evaluations (same order)
+{
+    if (simplex.size() < 2 || simplex[0].empty())
+        throw std::invalid_argument("nelderMead: the simplex needs at least two vertices of nonzero dimension.");
+    if (lowerBounds.size() != simplex[0].size() || upperBounds.size() != simplex[0].size())
+        throw std::invalid_argument("nelderMead: the bounds must have one entry per parameter.");
+    for (const auto& v : simplex)
+        if (v.size() != simplex[0].size())
+            throw std::invalid_argument("nelderMead: every vertex must have the same number of parameters.");
+    const std::vector<double>& L = lowerBounds;
+    const std::vector<double>& U = upperBounds;
+    std::vector<BoundType> btypes(L.size());
+    for (size_t j = 0; j < btypes.size(); ++j) btypes[j] = classify(L[j], U[j]);
+
+    // Simplex of (z, f(x(z))) pairs, kept sorted by f. Every point that enters the simplex gets a new
+    // label; EI bookkeeping is per point (label), so a new point never inherits an old point's history.
+    std::vector<std::pair<std::vector<double>, double>> simplex_pairs(simplex.size());
+    std::vector<int> labels(simplex.size());
+    std::iota(labels.begin(), labels.end(), 0);
+    int nextLabel = static_cast<int>(labels.size());
+    std::unordered_set<int> inBandPoints;   // points whose latest evaluation had every rate in band
+    int eiRank = 0;                          // rank (0-based) at which the next EI search starts
+    // The exact parameters of the evaluation whose objective each point stores. "Current Best" and the
+    // logger use them, so the logger finds that same evaluation (and its FR / Corr / Osc) in its cache.
+    std::unordered_map<int, std::vector<double>> evaluatedX;
+    std::vector<double> centroid(simplex.at(0).size(), 0.0);
+
+    auto ratesInBand = []() { return opt::ProgressiveEI::LastRatesWithinBands(); };   // just-run evaluation
+    struct Eval { std::vector<double> x; double f; bool inBand; };
+    auto evaluate = [&](const std::vector<double>& z, const char* what) {
+        Eval e;
+        e.x = z_to_x_vec(z, L, U, btypes);
+        e.f = func(e.x, /*output=*/false);
+        e.inBand = ratesInBand();
+        std::cout << what;
+        printVector(e.x, e.f);
+        return e;
+    };
+    auto putNewPoint = [&](size_t k, std::vector<double> z, Eval e) {
+        evaluatedX.erase(labels[k]);
+        simplex_pairs[k] = { std::move(z), e.f };
+        labels[k] = nextLabel++;
+        evaluatedX[labels[k]] = std::move(e.x);
+        if (e.inBand) inBandPoints.insert(labels[k]);
+    };
+
+    // ---------------- initial simplex (iteration 1) ----------------
+    int iteration = 1;
+    const bool haveInit = (initObj && initObj->size() == simplex.size());
+    for (size_t i = 0; i < simplex.size(); ++i) {
+        const std::vector<double> given = simplex[i];   // initObj[i] was evaluated at these parameters
+        clip(simplex[i], L, U);
+        // A supplied objective is used only for a vertex inside the bounds; a clipped vertex is re-evaluated.
+        const bool useGiven = haveInit && simplex[i] == given;
+        std::vector<double> z = x_to_z_vec(simplex[i], L, U, btypes);
+        std::vector<double> x = useGiven ? given : z_to_x_vec(z, L, U, btypes);
+        const double f = useGiven ? (*initObj)[i] : func(x, /*output=*/false);
+        const bool inBand = useGiven ? (initInBand && initInBand->size() == simplex.size() && (*initInBand)[i])
+                                     : ratesInBand();
+        if (inBand) inBandPoints.insert(labels[i]);
+        std::cout << "Iteration " << iteration << " Evaluate vertex " << (i + 1) << " -> ";
+        printVector(x, f);
+        simplex_pairs[i] = { std::move(z), f };
+        evaluatedX[labels[i]] = std::move(x);
+    }
+    updateSimplexAndCentroid(simplex_pairs, labels, centroid);
+
+    double runningBest = simplex_pairs.front().second;
+    std::vector<double> runningBestSolution = evaluatedX.at(labels.front());
+    std::cout << "Current Best: ";
+    printVector(runningBestSolution, runningBest);
+    if (runningBest <= tolerance) {
+        std::cout << "Optimal solution found during initial evaluation: " << runningBest << ".\n";
+        return runningBestSolution;
+    }
+
+    // EI evaluations are cached for the logger but are not NM steps.
+    auto funcQuiet = [&](const std::vector<double>& x, bool) { return func(x, /*output=*/false); };
+
+    // ---------------- main loop ----------------
+    while (iteration < maxIterations) {
+        updateSimplexAndCentroid(simplex_pairs, labels, centroid);
+        iteration++;
+        std::cout << "---- NM Iteration " << iteration << " ----\n";
+
+        // ======================= EI (ProgressiveEI): rank round-robin =======================
+        // NOTE (2026-12-07, rank after sorting)
+        // Resume at the rank after the last EI start in the newly sorted simplex.
+        // An out-of-band vertex can start EI again when its current rank comes up.
+        {
+            const int n = static_cast<int>(labels.size());
+            int eiIdx = -1;
+            for (int k = 0; k < n && eiIdx < 0; ++k) {   // next rank whose vertex is not in band
+                const int r = (eiRank + k) % n;
+                if (!inBandPoints.count(labels[r])) eiIdx = r;
+            }
+            if (eiIdx < 0) {
+                std::cout << "GD Operation: every vertex is in firing rate band. Skipping GD Operation this iteration.\n";
+            } else {
+                eiRank = (eiIdx + 1) % n;   // the next iteration continues with the next rank
+                const std::vector<double> xStart = evaluatedX.at(labels[eiIdx]);   // exact parameters of this point
+                std::cout << "GD Operation rank " << (eiIdx + 1) << "/" << n << " start (x) -> ";
+                printVector(xStart, simplex_pairs[eiIdx].second);
+                const opt::EIResult ei = opt::ProgressiveEI::Run(funcQuiet, xStart, kEILocalIters, L, U);
+                const char* inBand = ei.frWithinBands ? " [IN FIRING RATE BAND]" : "";
+                std::cout << "GD Operation final candidate (x) -> ";
+                printVector(ei.x, ei.f);
+
+                const int wRem = worstRemainingIndex(simplex_pairs, eiIdx);   // the EI start is never replaced
+                const double fWorstRem = simplex_pairs[wRem].second;
+
+                // An exact parameter match first, then a match within the roundoff tolerance.
+                int dupIdx = -1;
+                for (int i = 0; i < n && dupIdx < 0; ++i)
+                    if (ei.x == evaluatedX.at(labels[i])) dupIdx = i;
+                for (int i = 0; i < n && dupIdx < 0; ++i)
+                    if (sameParameters(ei.x, evaluatedX.at(labels[i]))) dupIdx = i;
+
+                if (dupIdx >= 0) {
+                    // (1) EI matched an existing vertex, usually its start. Only EI scheduling uses the
+                    // latest band flag. The logged loss and firing rates can both come from an older,
+                    // lower-loss evaluation of this vertex.
+                    std::cout << "GD Operation: discarded (identical to an existing vertex; f_ei=" << ei.f
+                              << ", worstRemaining=" << fWorstRem << ")" << inBand << "\n";
+                    const int dupLabel = labels[dupIdx];
+                    if (ei.frWithinBands) inBandPoints.insert(dupLabel);
+                    else                  inBandPoints.erase(dupLabel);
+                    if (std::isfinite(ei.f) &&
+                        (!std::isfinite(simplex_pairs[dupIdx].second) || ei.f < simplex_pairs[dupIdx].second)) {
+                        std::cout << "GD Operation: duplicate vertex re-evaluated with a lower objective ("
+                                  << simplex_pairs[dupIdx].second << " -> " << ei.f << "); stored value updated\n";
+                        simplex_pairs[dupIdx].second = ei.f;
+                        evaluatedX[dupLabel] = ei.x;   // the stored objective now belongs to this evaluation
+                        updateSimplexAndCentroid(simplex_pairs, labels, centroid);
+                    }
+                } else if (!(lossKey(ei.f) < lossKey(fWorstRem))) {
+                    // (2) Not better than the worst remaining vertex (or a loss is not finite): discarded.
+                    if (!std::isfinite(ei.f) || !std::isfinite(fWorstRem))
+                        std::cout << "GD Operation: discarded (loss not finite: f_ei=" << ei.f
+                                  << ", worstRemaining=" << fWorstRem << ")" << inBand << "\n";
+                    else
+                        std::cout << "GD Operation: discarded (f_ei=" << ei.f << " >= worstRemaining="
+                                  << fWorstRem << ")" << inBand << "\n";
+                } else {
+                    // (3) Accepted: EI's point replaces the worst remaining vertex as a new point.
+                    putNewPoint(static_cast<size_t>(wRem), x_to_z_vec(ei.x, L, U, btypes), Eval{ ei.x, ei.f, ei.frWithinBands });
+                    updateSimplexAndCentroid(simplex_pairs, labels, centroid);
+                    std::cout << "GD Operation: accepted (replaced worst remaining f=" << fWorstRem
+                              << "), f=" << ei.f << inBand << "\n";
+                }
+            }
+        }
+
+        // ======================= one Nelder-Mead step =======================
+        const std::vector<double> z_worst = simplex_pairs.back().first;
+        const double f_best  = lossKey(simplex_pairs.front().second);
+        const double f_worst = lossKey(simplex_pairs.back().second);
+        const double f_2nd   = lossKey(simplex_pairs[simplex_pairs.size() - 2].second);
+        const size_t worstIdx = simplex_pairs.size() - 1;
+
+        auto shrinkTowardBest = [&]() {
+            const std::vector<double> z0 = simplex_pairs[0].first;
+            for (size_t i = 1; i < simplex_pairs.size(); ++i) {
+                std::vector<double> z = simplex_pairs[i].first;
+                for (size_t j = 0; j < z.size(); ++j) z[j] = z0[j] + kNMSigma * (z[j] - z0[j]);
+                Eval e = evaluate(z, "Shrink -> ");
+                putNewPoint(i, std::move(z), std::move(e));
+            }
+        };
+
+        std::vector<double> z_ref(centroid.size());
+        for (size_t j = 0; j < centroid.size(); ++j) z_ref[j] = centroid[j] + kNMAlpha * (centroid[j] - z_worst[j]);
+        const Eval ref = evaluate(z_ref, "Reflect -> ");
+        const double f_ref = lossKey(ref.f);
+
+        if (f_ref < f_best) {                       // expansion
+            std::vector<double> z_exp(centroid.size());
+            for (size_t j = 0; j < centroid.size(); ++j) z_exp[j] = centroid[j] + kNMGamma * (z_ref[j] - centroid[j]);
+            const Eval exp = evaluate(z_exp, "Expand  -> ");
+            if (lossKey(exp.f) < f_ref) putNewPoint(worstIdx, z_exp, exp);
+            else               putNewPoint(worstIdx, z_ref, ref);
+        } else if (f_ref < f_2nd) {                 // accept reflection
+            putNewPoint(worstIdx, z_ref, ref);
+        } else if (f_ref < f_worst) {               // outside contraction
+            std::vector<double> z_con(centroid.size());
+            for (size_t j = 0; j < centroid.size(); ++j) z_con[j] = centroid[j] + kNMRho * (z_ref[j] - centroid[j]);
+            const Eval con = evaluate(z_con, "Contract(out) -> ");
+            if (lossKey(con.f) < f_ref) putNewPoint(worstIdx, z_con, con);
+            else               shrinkTowardBest();
+        } else {                                    // inside contraction
+            std::vector<double> z_con(centroid.size());
+            for (size_t j = 0; j < centroid.size(); ++j) z_con[j] = centroid[j] + kNMRho * (z_worst[j] - centroid[j]);
+            const Eval con = evaluate(z_con, "Contract(in)  -> ");
+            if (lossKey(con.f) < f_worst) putNewPoint(worstIdx, z_con, con);
+            else                 shrinkTowardBest();
+        }
+        updateSimplexAndCentroid(simplex_pairs, labels, centroid);
+
+        // Best so far = best simplex point (an evaluated, accepted point). The logger writes the
+        // FR / Corr / Osc of the cached evaluation with exactly these parameters and objective.
+        if (lossKey(simplex_pairs.front().second) < lossKey(runningBest)) {
+            runningBest = simplex_pairs.front().second;
+            runningBestSolution = evaluatedX.at(labels.front());
+        }
+        logNMBestSoFarFromCpp(iteration, runningBestSolution, runningBest);
+        std::cout << "Current Best: ";
+        printVector(runningBestSolution, runningBest);
+
+        if (runningBest <= tolerance) {
+            std::cout << "Reached tolerance after iteration " << iteration << " with objective " << runningBest << ".\n";
+            return runningBestSolution;
+        }
+    }
+
+    std::cout << "Best Solution Found: ";
+    printVector(runningBestSolution, runningBest);
+    return runningBestSolution;
+}

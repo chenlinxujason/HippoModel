@@ -6,9 +6,7 @@ This repository is organized so another developer can quickly find where to chan
 
 ## HippoModel Quick Start Notes
 
-#######################################
 ## Step 1. Configure your region
-#######################################
 
 Run the commands from the project root.
 
@@ -37,9 +35,7 @@ The weight values of a fixed-weight run are in `src/region/<Region>/<Region>Base
 
 For CA3 or CA1, supply the configured scale10 HDF5 and LEC spike file or update their paths. This checkout lacks that HDF5 and the configured `results/spk_EC_LEC.dat` (CA3) and `results/spk_EC_LEC3.dat` (CA1).
 
-#######################################
 ## Step 2. Build the executables
-#######################################
 
 The build creates executable files `hippomodel_optimize_<Region>` and `hippomodel_run_<Region>` for each region. You should rebuild it every time after C++ codes changes (.cpp and .h files), including edits to `src/region/<Region>/<Region>BaselineWeights.cpp`.
 
@@ -51,9 +47,8 @@ sudo cmake -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH=/home/song/CARLsim/use
 sudo cmake --build build -j 4
 
 ```
-#######################################
+
 ## Step 3. Optimize or run the network
-#######################################
 
 The commands below use DG. Choose `DG` or `CA3` or `CA1` for the region you want to optimize or run.
 
@@ -95,9 +90,7 @@ If you want to modify the network (i.e., the DG region), edit the code in `src/r
 
 **Spike files are overwritten.** Each recorded group writes `results/spk_<group>.dat` under the launch directory. For example, a DG run with `DG_GC = "DEFAULT"` replaces `results/spk_DG_GC.dat`, which CA3 reads as input. The program rejects spike outputs that would overwrite the current run's inputs. CARLsim also writes its usual log and simulation snapshot under the launch directory, at `results/carlsim.log` and `results/sim_*.dat`.
 
-#######################################
 ## Adding a neuron type or a connection
-#######################################
 
 Example: add `CA1_SCA` and `CA1_PC -> CA1_SCA`. All paths below are relative to the model project root, except the separate Python generator. A fixed-weight run needs four C++ files plus a run TOML monitor line to record the new group. Optimization needs the additional steps below. Rebuild after C++ edits.
 
@@ -168,9 +161,7 @@ Example: add `CA1_SCA` and `CA1_PC -> CA1_SCA`. All paths below are relative to 
 - Missing baseline weight or bound: validation stops and names `CA1BaselineWeights.cpp` or `CA1OptimizationBounds.cpp`. Missing firing-rate values: validation stops and identifies `[loss.CA1]` in the optimization TOML. An unknown monitor name is rejected in the run TOML's monitor configuration.
 - Missing evaluator monitoring/publication: the optimizer stops after its first evaluation with an error naming `src/loss/CA1Evaluator.cpp`. Adding the group to the scored/logged list is also necessary to include its firing-rate penalty.
 
-#######################################
 ## Troubleshooting the executable
-#######################################
 
 CMake embeds the userconn library directory in both executables’ RPATH, so you can keep your existing `LD_LIBRARY_PATH`. If startup reports `undefined symbol ... setUserConnectivity`, rebuild using step 2. Run the following check with your chosen executable. Its CARLsim libraries should resolve under `/home/song/CARLsim/userconn/carlsim/lib`.
 
@@ -178,9 +169,8 @@ CMake embeds the userconn library directory in both executables’ RPATH, so you
 ldd build/hippomodel_optimize_DG | grep carlsim
 
 ```
-#######################################
+
 ## Project layout
-#######################################
 
 ```text
 config/                      hippomodel_optimization.toml and hippomodel_run.toml

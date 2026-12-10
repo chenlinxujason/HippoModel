@@ -1,0 +1,261 @@
+# Hippomodel Nelder-Mead optimization configuration (hippomodel_optimize_DG, _CA3, _CA1).
+#   ./build/hippomodel_optimize_DG --config config/hippomodel_optimization.toml
+# Fixed-weight run settings are in config/hippomodel_run.toml; this command rejects them.
+# TOML comments use #. C++ // comments and numeric suffixes such as 1.8f are not valid TOML syntax.
+
+[paths.DG]
+connectivity_h5 = "connectivity/CA1_ECscale2_data_divergence_scale100.h5"
+# "auto": read the final _scaleN filename suffix. Explicit override: "1/500" or 500.
+# This labels outputs; connectivity_h5 determines the actual network size.
+network_scale = "auto"
+output_dir = "."
+target_psd_file = "/home/song/CARLsim/projects/largescalemodel/Real Data Visualization/target_DGGC_PSD_log_last5sec_singleSeg.txt"
+
+[paths.CA3]
+connectivity_h5 = "connectivity/CA1EC_scale2_DGMC_scale5_data_divergence_scale10.h5"
+network_scale = "auto"
+output_dir = "."
+target_psd_file = "/home/song/CARLsim/projects/largescalemodel/Real Data Visualization/target_DGGC_PSD_log_last5sec_singleSeg.txt"
+
+[paths.CA1]
+connectivity_h5 = "connectivity/CA1EC_scale2_DGMC_scale5_data_divergence_scale10.h5"
+network_scale = "auto"
+output_dir = "."
+target_psd_file = "/home/song/CARLsim/projects/largescalemodel/Real Data Visualization/target_CA3PC_PSD_log.txt"
+
+[inputs.DG.EC_LEC]
+file = "results/spk_EC_LEC_1200sec.dat"
+
+[inputs.DG.EC_MEC]
+file = "results/MEC_66000cells_1200.0sec(mean=2.1Hz,ymax=2.4,60x60cm,non-uniform grid field,d_10,min=0.1Hz)_SimData_MCscale5.dat"
+
+[inputs.CA3.EC_LEC]
+file = "results/spk_EC_LEC.dat"
+
+[inputs.CA3.EC_MEC]
+file = "results/spk_EC_MEC.dat"
+
+[inputs.CA3.DG_GC]
+file = "results/spk_DG_GC.dat"
+
+[inputs.CA1.EC_LEC3]
+file = "results/spk_EC_LEC3.dat"
+
+[inputs.CA1.EC_MEC3]
+file = "results/MEC_128000cells_1200.0sec(mean=2.1Hz,ymax=2.4,60x60cm,non-uniform grid field,d*10,min=0.1Hz)_SimData_MCscale5.dat"
+
+[inputs.CA1.CA3_PC]
+file = "results/spk_CA3_PC.dat"
+
+[simulation]
+seed = 42
+num_gpus = 1
+integration_step = 10
+
+[optimizer]
+tolerance = 1.0
+max_iterations = 300
+
+# -----------------------------
+# DG target function
+# -----------------------------
+
+[loss.DG]
+# Both durations are required, in whole seconds from 1 to 100000 each.
+# Inputs rewind after each evaluation and must cover both intervals. Network state carries over.
+Run_Time = 30 # simulated before the recording starts (settling)
+Measure_Time = 10 # recording used for firing rates, correlation and PSD
+
+# Defined the target value and acceptable ranges
+
+targetMeanDGGC = 0.66 # 0.66
+targetMeanDGMC = 0.92 # 1.6; or avg(0.84,1)=0.92
+targetMeanDGBC = 20.0 # unknown, borrow from CA3
+targetMeanDGAAC = 20.0 # unknown, borrow from CA3
+targetMeanDGBCCCK = 5.0 # unknown, borrow from CA3
+targetMeanDGHICAP = 5.0 # unknown, small
+targetMeanDGHIPP = 20.0 # large
+targetMeanDGMOPP = 5.0 # unknown, makeup
+targetMeanDGTML = 5.0 # unknown, borrow from CA3
+
+upperDGGC = 0.92
+lowerDGGC = 0.4 # 0.4-0.92
+upperDGMC = 2.92
+lowerDGMC = 0.84 # 1-2.92; literature: 0.84-1; try 0.84-2.92
+upperDGBC = 25.0
+lowerDGBC = 15.0 # 8-36, try 15.0, 36.0
+upperDGAAC = 25.0
+lowerDGAAC = 15.0 # 8-36, try 15.0, 36.0
+upperDGBCCCK = 8.0
+lowerDGBCCCK = 1.0 # 1-12.5; try 1.0, 8.0
+upperDGHICAP = 8.0
+lowerDGHICAP = 1.0 # 3-26.5, try 1.0, 8.0
+upperDGHIPP = 20.0
+lowerDGHIPP = 4.0 # 1-36; now try 4-36
+upperDGMOPP = 15.0
+lowerDGMOPP = 4.0 # 3-36; try 4.0, 25.0
+upperDGTML = 15.0
+lowerDGTML = 4.0 # 3-36; try 4.0, 25.0
+
+targetGCcorr = 0.2 # baseline: 0.2; low: 0.1; high: 0.8; 0.4 is low enough for 1/10
+targetGCBeta = 0.3 # baseline: 0.3; low: 0.1; high: 0.6
+targetGCGamma = 0.4 # baseline: 0.3; can be higher, 0.4
+targetGCTheta = 0.3 # baseline: 0.298 from real data
+targetGCTwoHz = 0.3
+
+DV_Ymin_Mm = 0.0
+DV_Ymax_Mm = 10.0
+N_Slices = 20
+Bin_Ms = 5
+nShuffle = 3
+Theta_F1 = 4.0
+Theta_F2 = 8.0
+Beta_F1 = 10.0
+Beta_F2 = 19.0
+Gamma_F1 = 24.0
+Gamma_F2 = 55.0
+Ref_F1 = 1.0
+Ref_F2 = 60.0
+Low_F1 = 0.0
+Low_F2 = 2.0
+Weight_Low_Freq = 1.0
+Weight_Theta = 1.0
+Weight_Gamma = 1.0
+Weight_Default = 1.0
+
+# -----------------------------
+# CA3 target function
+# -----------------------------
+
+[loss.CA3]
+# Both durations are required, in whole seconds from 1 to 100000 each.
+# Inputs rewind after each evaluation and must cover both intervals. Network state carries over.
+Run_Time = 30 # simulated before the recording starts (settling)
+Measure_Time = 10 # recording used for firing rates, correlation and PSD
+
+# Defined the target value and acceptable ranges
+# targeted values are the mean value from all reported mean firing rate (freely moving rats)
+# upper and lower bounds are minimum and maximal values from all literatures. Can found from 'Synaptic variable check - Firing rate'
+
+targetMeanCA3PC = 0.9
+targetMeanCA3BC = 20.0
+targetMeanCA3AAC = 19.7
+targetMeanCA3BCCCK = 2.82
+targetMeanCA3BisC = 30.44 # use CA1 BisC
+targetMeanCA3OLM = 15.6 # use CA1 OLM
+targetMeanCA3TL = 19.5 # use CA1 TL
+targetMeanCA3MFA = 12.0 # No data available. lower than BC should be find
+
+upperCA3PC = 1.24
+lowerCA3PC = 0.67 # lower bound should higher than DGGC, tune; default: 0.67
+upperCA3BC = 35.0
+lowerCA3BC = 15.0
+upperCA3AAC = 27.9
+lowerCA3AAC = 7.63
+upperCA3BCCCK = 5.3
+lowerCA3BCCCK = 1.0
+upperCA3BisC = 26.0
+lowerCA3BisC = 15.0
+upperCA3OLM = 20.0
+lowerCA3OLM = 10.0
+upperCA3TL = 34.5
+lowerCA3TL = 15.0
+upperCA3MFA = 15.0
+lowerCA3MFA = 1.0
+
+targetCA3PCcorr = 0.2 # baseline: 0.2; low: 0.1; high: 0.8
+targetCA3PCBeta = 0.3 # baseline: 0.3; low: 0.1; high: 0.5
+targetCA3PCGamma = 0.4 # baseline: 0.3; low: 0.1; high: 0.5
+targetCA3PCTheta = 0.2
+targetCA3PCTwoHz = 0.2
+
+DV_Ymin_Mm = 0.0
+DV_Ymax_Mm = 10.0
+N_Slices = 100
+Bin_Ms = 5
+nShuffle = 3
+Theta_F1 = 4.0
+Theta_F2 = 8.0
+Beta_F1 = 10.0
+Beta_F2 = 19.0
+Gamma_F1 = 24.0
+Gamma_F2 = 55.0
+Ref_F1 = 1.0
+Ref_F2 = 60.0
+Low_F1 = 0.0
+Low_F2 = 2.0
+Weight_Low_Freq = 1.0
+Weight_Theta = 1.0
+Weight_Gamma = 1.0
+Weight_Default = 1.0
+
+# -----------------------------
+# CA1 target function
+# -----------------------------
+
+[loss.CA1]
+# Both durations are required, in whole seconds from 1 to 100000 each.
+# Inputs rewind after each evaluation and must cover both intervals. Network state carries over.
+Run_Time = 30 # simulated before the recording starts (settling)
+Measure_Time = 10 # recording used for firing rates, correlation and PSD
+
+# Defined the target value and acceptable ranges
+# targeted values are the mean value from all reported mean firing rate (freely moving rats)
+# upper and lower bounds are minimum and maximal values from all literatures. Can found from 'Synaptic variable check - Firing rate'
+
+targetMeanCA1PC = 1.8 # 1.7 or 1.9; but we could make it larger:try 2.6 or larger, 2.95
+targetMeanCA1AAC = 17.5 # old: 7.85; new: 17.5 theta
+targetMeanCA1BC = 21.0 # 21.0 from Lapray et al. 2012 fig 6a, freely movement; 18.6 from Hippo.org
+targetMeanCA1BCCCK = 8.8 # Klausberger et al. 2005; under urethane anesthesia
+targetMeanCA1BisC = 12.0 # 6.5; old:30.42; average across (56.7+20.9+18.7+23.6+32.2)
+targetMeanCA1OLM = 15.6
+targetMeanCA1TL = 6.5 # 19 too high without clear evidence; 5-8.5 is enough (Katona L, Hartwich K, Tomioka R, Somogyi J, Roberts JDB, Wagner K, Joshi A, Klausberger T, Rockland KS, Somogyi P. Synaptic organisation and behaviour-dependent activity of mGluR8a-innervated GABAergic trilaminar cells projecting from the hippocampus to the subiculum. Brain Struct Funct. 2020 Mar;225(2):705-734.)
+targetMeanCA1NG = 3.8 # borrow Ivy data reported from Lapray et al. 2012 (same as CA1BC paper), as neurogliaform cells and ivy cells are related nNOS-expressing interneuron
+
+upperCA1PC = 3.59
+lowerCA1PC = 1.45 # 2.5-3.59
+upperCA1AAC = 24.4
+lowerCA1AAC = 6.9 # 8.8(quiet wakefulness); 24.4(head movement); 17.5(theta); 6.9(periSWR), Viney, et al. 2013, table 1; old: 6.9-8.8
+
+upperCA1BC = 24.0
+lowerCA1BC = 6.5 # Lapray et al. 2012, fig 5c and fig 6a: 6.5 (low oscillatory)-24(freely body movement, upper bound) Hz; 10.07-26.35 hippocampome.org
+# Lapray D, Lasztoczi B, Lagler M, Viney TJ, Katona L, Valenti O, Hartwich K, Borhegyi Z, Somogyi P, Klausberger T. Behavior-dependent specialization of identified hippocampal interneurons. Nat Neurosci. 2012 Sep;15(9):1265-71.
+
+upperCA1BCCCK = 12.7
+lowerCA1BCCCK = 4.6 # 15.2-35.8 from Hippo.org but no paper was cited. Klausberger et al. 2005, table 3 reports 4.6-12.7 CA1 BCCCK under urethane anesthesia.
+# Klausberger T, Marton LF, O'Neill J, Huck JH, Dalezios Y, Fuentealba P, Suen WY, Papp E, Kaneko T, Watanabe M, Csicsvari J, Somogyi P. Complementary roles of cholecystokinin- and parvalbumin-expressing GABAergic neurons in hippocampal network oscillations. J Neurosci. 2005 Oct 19;25(42):9782-93.
+
+upperCA1BisC = 20.0
+lowerCA1BisC = 8.0 # try 4-12; old: 18.7-56.7 too large
+upperCA1NG = 30.44
+lowerCA1NG = 1.0 # make-up. Only mean firing rate value from Ivy is reported from Lapray et al. 2012
+upperCA1OLM = 22.3
+lowerCA1OLM = 12.0
+upperCA1TL = 8.5
+lowerCA1TL = 5.0 # 5-8.5, Katona et al. 2020; old: 7-35 too high
+
+targetCA1PCcorr = 0.4 # baseline: 0.2; low: 0.1; high: 0.8; 0.4 is low enough for CA1
+targetCA1PCBeta = 0.3 # baseline: 0.3; low: 0.1; high: 0.5
+targetCA1PCGamma = 0.4 # baseline: 0.3; low: 0.1; high: 0.5
+targetCA1PCTheta = 0.2
+targetCA1PCTwoHz = 0.2 # 0 two-hz
+
+DV_Ymin_Mm = 0.0
+DV_Ymax_Mm = 10.0
+N_Slices = 190
+Bin_Ms = 5
+nShuffle = 3 # check dorsal-ventral correlation
+Theta_F1 = 4.0
+Theta_F2 = 8.0
+Beta_F1 = 11.0
+Beta_F2 = 18.0
+Gamma_F1 = 25.0
+Gamma_F2 = 55.0
+Ref_F1 = 1.0
+Ref_F2 = 60.0
+Low_F1 = 0.0
+Low_F2 = 2.0
+Weight_Low_Freq = 1.0
+Weight_Theta = 1.0
+Weight_Gamma = 1.0
+Weight_Default = 1.0

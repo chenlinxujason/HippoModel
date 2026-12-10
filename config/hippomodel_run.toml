@@ -1,0 +1,96 @@
+# Hippomodel fixed-weight run configuration (hippomodel_run_DG, hippomodel_run_CA3, hippomodel_run_CA1).
+#   ./build/hippomodel_run_DG --config config/hippomodel_run.toml
+# Optimization settings are in config/hippomodel_optimization.toml; this command rejects them.
+# The weight values are in src/region/<Region>/<Region>BaselineWeights.cpp; [run] weights chooses which are used.
+# TOML comments use #. C++ // comments and numeric suffixes such as 1.8f are not valid TOML syntax.
+
+[paths.DG]
+connectivity_h5 = "connectivity/CA1_ECscale2_data_divergence_scale100.h5"
+# "auto": read the final _scaleN filename suffix. Explicit override: "1/500" or 500.
+# This labels outputs; connectivity_h5 determines the actual network size.
+network_scale = "auto"
+
+[paths.CA3]
+connectivity_h5 = "connectivity/CA1EC_scale2_DGMC_scale5_data_divergence_scale10.h5"
+network_scale = "auto"
+
+[paths.CA1]
+connectivity_h5 = "connectivity/CA1EC_scale2_DGMC_scale5_data_divergence_scale10.h5"
+network_scale = "auto"
+
+[inputs.DG.EC_LEC]
+file = "results/spk_EC_LEC_1200sec.dat"
+
+[inputs.DG.EC_MEC]
+file = "results/MEC_66000cells_1200.0sec(mean=2.1Hz,ymax=2.4,60x60cm,non-uniform grid field,d_10,min=0.1Hz)_SimData_MCscale5.dat"
+
+[inputs.CA3.EC_LEC]
+file = "results/spk_EC_LEC.dat"
+
+[inputs.CA3.EC_MEC]
+file = "results/spk_EC_MEC.dat"
+
+[inputs.CA3.DG_GC]
+file = "results/spk_DG_GC.dat"
+
+[inputs.CA1.EC_LEC3]
+file = "results/spk_EC_LEC3.dat"
+
+[inputs.CA1.EC_MEC3]
+file = "results/MEC_128000cells_1200.0sec(mean=2.1Hz,ymax=2.4,60x60cm,non-uniform grid field,d*10,min=0.1Hz)_SimData_MCscale5.dat"
+
+[inputs.CA1.CA3_PC]
+file = "results/spk_CA3_PC.dat"
+
+[simulation]
+seed = 42
+num_gpus = 1
+integration_step = 10
+
+[run]
+run_time = 40 # seconds
+# Weights of the run = baseline weight x scaling factor.
+# "baseline":  every scaling factor is 1 (the baseline weights in src/region/<Region>/<Region>BaselineWeights.cpp).
+# "optimized": the scaling factors written in <Region>OptimizedScalingFactors() in the same file.
+weights = "baseline"
+
+# DEFAULT writes results/spk_<group>.dat. NULL and omitted groups produce no spike file.
+
+[run.spike_monitor.DG]
+EC_LEC = "DEFAULT"
+EC_MEC = "DEFAULT"
+DG_GC = "DEFAULT"
+DG_MC = "DEFAULT"
+DG_AAC = "DEFAULT"
+DG_BC = "DEFAULT"
+DG_BCCCK = "DEFAULT"
+DG_HICAP = "DEFAULT"
+DG_HIPP = "DEFAULT"
+DG_MOPP = "DEFAULT"
+DG_TML = "DEFAULT"
+
+[run.spike_monitor.CA3]
+EC_LEC = "NULL"
+EC_MEC = "NULL"
+DG_GC = "NULL"
+CA3_PC = "DEFAULT"
+CA3_AAC = "DEFAULT"
+CA3_BC = "DEFAULT"
+CA3_BCCCK = "DEFAULT"
+CA3_BisC = "DEFAULT"
+CA3_MFA = "DEFAULT"
+CA3_OLM = "DEFAULT"
+CA3_TL = "DEFAULT"
+
+[run.spike_monitor.CA1]
+EC_LEC3 = "NULL"
+EC_MEC3 = "NULL"
+CA3_PC = "NULL"
+CA1_PC = "DEFAULT"
+CA1_AAC = "DEFAULT"
+CA1_BC = "DEFAULT"
+CA1_BCCCK = "DEFAULT"
+CA1_BisC = "DEFAULT"
+CA1_NG = "DEFAULT"
+CA1_OLM = "DEFAULT"
+CA1_TL = "DEFAULT"

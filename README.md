@@ -48,7 +48,7 @@ sudo cmake --build build -j 4
 
 The commands below use DG. Choose `DG` or `CA3` or `CA1` for the region you want to optimize or run.
 
-## 1. Optimize (Fit synaptic weight scaling factors to the configured activity targets)
+## 1. Optimize the scaling factors of the synaptic weights to given targeted network dynamics
 
 In the same directory (/home/song/CARLsim/projects/largescalemodel_scale10), copy and paste the following. Choose one of the three comments below:
 
@@ -68,7 +68,7 @@ To look at the optimization results, under your region’s `output_dir`, look fo
 
 
 
-## 2. Run the network with fixed weights (no optimization)
+## 2. Run the network with fixed synaptic weights
 
 Choose one of the three comments below:
 

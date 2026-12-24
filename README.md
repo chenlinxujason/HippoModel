@@ -1,181 +1,451 @@
-# HippoModel C++ reference
+# HippoModel
 
-Use the [main README](../README.md#step-1-configure-your-region) to configure DG, CA3 or CA1, build the six executables and run or optimize the network. This reference covers source files, model changes, tests and troubleshooting.
+HippoModel is a CARLsim6-based C++ package for running and optimizing a large-scale spiking network model of the rat hippocampus. It includes 25 neuronal populations and 187 projections across the dentate gyrus (DG), CA3 and CA1. The three regions exchange spike recordings along the DG → CA3 → CA1 pathway.
 
-## Build
+**Run the network** · [1. Configure your region](#step-1-configure-your-region) · [2. Build the executables](#step-2-build-the-executables) · [3. Optimize or run](#step-3-optimize-or-run-the-network)
 
-Follow [Step 2](../README.md#step-2-build-the-executables) from `HippoModel/network/`. Run the commands below in that directory. All C++ paths are relative to it.
+**Prepare inputs and figures** · [PSP matrices](#unitary-postsynaptic-potentials) · [Connectivity generation](#generate-connectivity) · [Connectivity matrices](#connectivity-matrices) · [EC spike trains](#entorhinal-input)
 
-`HIPPOMODEL_CARLSIM_PREFIX` must contain `include/carlsim.h`, `lib/cmake/carlsim/` and the CARLsim, stopwatch and spike-generator libraries. `HIPPOMODEL_CARLSIM_SOURCE` must contain `tools/spike_generators/`.
+## Requirements
 
-**What userconn does.** Each [network builder](src/network/) reads the HDF5 divergence tables and calls `ctx->sim->setUserConnectivity(ctx->connectivity.divergence)` before `setupNetwork()`. Each presynaptic group, postsynaptic group and local presynaptic ID maps to a list of local postsynaptic IDs. Repeated IDs represent multiple synapses. The connection generator provides synaptic weights and delays. Both the installed header and shared library must provide `setUserConnectivity`.
+Install the dependencies for the workflow you plan to run. The MATLAB PSP plots and Python connectivity plots run independently of CARLsim.
 
-## Choose what to edit
+| Workflow | Software and hardware |
+| --- | --- |
+| [Network simulation and Stage 2 optimization](#step-1-configure-your-region) | Linux, Bash, CMake **3.22 or later**, a C++17 compiler with OpenMP, Boost, HDF5, HighFive and zlib. The simulator requires the lab's CUDA-enabled **CARLsim6 userconn** build and a visible NVIDIA GPU, including in CPU mode. |
+| [C++ tests](network/unittest/README.md) | The network dependencies plus GoogleTest. The [small DG example](#optional-small-dg-example) also uses Python 3. |
+| [Connectivity matrices](#connectivity-matrices) and [MEC activity](#entorhinal-input) | Python 3.11 with NumPy, SciPy, pandas, h5py and Matplotlib. Versions are pinned in [requirements-figures.txt](requirements-figures.txt). |
+| [Connectivity generation](#generate-connectivity) | The Python environment above plus a C compiler, Cython, MPI and mpi4py. |
+| [Unitary PSPs and Stage 1 fitting](#unitary-postsynaptic-potentials) | MATLAB. The plots were tested with R2022a. Fitting additionally requires Optimization Toolbox and Global Optimization Toolbox. |
+| [Network activity analyses](#network-dynamics-and-spatial-firing) | MATLAB with the CARLsim Offline Analysis Toolbox for spike recordings and Signal Processing Toolbox for spectral analysis. Spatial firing maps use Python. |
 
-Use the DG pathway from lateral entorhinal cortex to granule cells (`EC_LEC → DG_GC`, named `LEC_DGGC`) as a working example. For CA3 or CA1, open the corresponding region directory and file prefix.
+**Simulator access.** The lab's userconn extension provides `setUserConnectivity`. Obtain matching source and installed libraries before [building the C++ programs](#step-2-build-the-executables). Distribution of this extension is pending.
 
-| I want to change… | Where to edit | Rebuild C++? |
-| --- | --- | --- |
-| Connectivity file, input trains, seed or backend | `[paths.DG]`, `[inputs.DG.*]` and `[simulation]` in the [Run](config/hippomodel_run.toml) or [Optimize](config/hippomodel_optimization.toml) configuration | No |
-| Run duration, spike recordings or optimized scaling factors | Run TOML, `[run]`, `[run.spike_monitor.DG]`, `[paths.DG].weights_file` | No |
-| Evaluation windows, firing-rate bands, correlation or beta targets | Optimization TOML, `[loss.DG]` | No |
-| Iteration limit, tolerance or simplex rebuilding | Optimization TOML, `[optimizer]` | No |
-| Which individual neurons connect | Regenerate the HDF5 `Div` tables in the connectivity generator and select the new file. Keep population names and projection definitions unchanged | No |
-| A population's HDF5 mapping or cell parameters | [DGLoadConnectivity.cpp](src/region/DG/DGLoadConnectivity.cpp) or [DGModelSetup.cpp](src/region/DG/DGModelSetup.cpp) | Yes |
-| A projection or its fast and slow conductance multipliers | [DGConnectionSetup.cpp](src/region/DG/DGConnectionSetup.cpp) | Yes |
-| Initial synaptic weight or scaling factor bounds | [DGBaselineWeights.cpp](src/region/DG/DGBaselineWeights.cpp) or [DGOptimizationBounds.cpp](src/region/DG/DGOptimizationBounds.cpp) | Yes |
-| Per-synapse weight or delay rules | [DGConnectionGenerator.cpp](src/network/DGConnectionGenerator.cpp) | Yes |
-| Loss formula or search algorithm | [DGEvaluator.cpp](src/loss/DGEvaluator.cpp) or [NelderMead.h](include/hippomodel/optimizer/NelderMead.h) | Yes |
+<details>
+<summary>Tested environment and scope of validation</summary>
 
-**Why TOML edits work without rebuilding.** At startup, [RuntimeConfig.cpp](src/config/RuntimeConfig.cpp) reads `--config` and selects the region compiled into the executable. It passes the parsed values to the workflow before network construction. Restart the relevant program after editing TOML. A running process keeps its loaded settings. Changes to the C++ functions themselves require a rebuild.
+The C++ build used Ubuntu 20.04.6 LTS, CMake 3.22.4, GCC 9.4.0, Boost 1.71.0, HDF5 1.10.6, HighFive 2.7.1 and OpenMP 4.5. All six CTest entries passed, including the synthetic DG network. The Python plotting tests used Python 3.11.4. The generator import and sampler checks used Cython 3.0.0 and mpi4py 3.1.6.
 
-### Change an existing projection
+Both MATLAB PSP scripts produced figures. The Stage 1 optimizer stopped at `createOptimProblem` on the test machine. The full 1/10-scale simulation still requires the original run configuration, simulator revision, inputs and optimized scaling factors.
 
-From `network/`, find the same connection name in three files.
+</details>
 
-```bash
-grep -n 'LEC_DGGC' src/region/DG/DG{ConnectionSetup,BaselineWeights,OptimizationBounds}.cpp
+## Project layout
+
+```text
+HippoModel/
+├── electrophysiology/              MATLAB single-neuron fitting and PSP matrices
+│   ├── optimize_Izhi_PSP.m         Stage 1 example for one connection
+│   ├── InterRegion/                Inter-regional PSPs, neuron models and CSV tables
+│   └── IntraRegion/                Intra-regional PSPs, firing traces and CSV tables
+├── connectivity/                   Anatomical connectivity generation
+│   ├── generate_connectivity.py    Generate the divergence HDF5 file
+│   ├── settings.py                 Population sizes, scale and output paths
+│   └── fast_sampler.pyx            Cython sampler
+├── entorhinal/                     Generate trajectory, MEC grid cells spike trains
+│   ├── README.md                   EC recording inventory
+│   └── EC_INPUTS.sha256            Checksums for the original spike trains
+├── network/                        CARLsim6 simulation and Stage 2 optimization
+│   ├── config/                     Run and optimize the model with TOML files
+│   ├── include/hippomodel/         C++ headers
+│   ├── src/                        C++ implementations
+│   ├── tools/                      main_run.cpp and main_optimize.cpp
+│   ├── unittest/                   Unit and integration tests
+│   └── example_networks/DG_small/   Example DG network with Poisson input
+└── figures/
+    ├── connectivity_matrices/      Inter- and intra-regional connectivity (Fig. 2)
+    └── activity/                   Analyses of network dynamics (Figs. 4 and 5)
 ```
 
-1. In `DGConnectionSetup.cpp`, `sim.connect(EC_LEC, DG_GC, myConn, 1.0, 0.11, SYN_FIXED)` defines the projection. The two numbers set fast and slow conductance multipliers.
-2. In `DGBaselineWeights.cpp`, the `LEC_DGGC` entry sets its initial synaptic weight to `0.4f`. For example, with a scaling factor of `1.5`, the pathway weight is `0.6` before any spatial adjustments.
-3. In `DGOptimizationBounds.cpp`, review `lowerLECGC`, `upperLECGC` and the `LEC_DGGC` entry in the bounds table. The upper bound depends on the initial weight. Refit if the change invalidates the previous fit.
-4. Rebuild with `cmake --build build -j 4`.
+<details>
+<summary>C++ source files by function</summary>
 
-For a new population or projection, follow the [CA1 SCA example](#adding-a-neuron-type-or-a-connection).
+The [headers](network/include/hippomodel/) and [implementations](network/src/) use the same subdirectories.
 
-## Network inputs and optimization
+```text
+  analysis/                  Firing rates, correlations and power spectra
+  config/                    Runtime configuration
+  io/                        Connectivity, spike-input checks and training output
+  loss/                      Regional objective functions
+  network/                   CARLsim network construction
+  optimizer/                 Nelder–Mead and progressive EI
+  region/                    DG, CA3 and CA1 HDF5 groups, cell models, connections, weights, bounds
+  workflow/                  Fixed-weight and optimization workflows
+```
 
-DG has 67 projection-specific parameters. The [DG definition](src/region/DG/DGConnectionSetup.cpp) includes 53 intra-regional projections plus seven each from LEC and MEC. The [figure guide](../README.md#connectivity-matrices) distinguishes these projections from anatomical contacts in the HDF5 file.
+[main_run.cpp](network/tools/main_run.cpp) starts a fixed-weight simulation. [main_optimize.cpp](network/tools/main_optimize.cpp) starts network-level optimization. The [C++ reference](network/README.md#choose-what-to-edit) maps each model change to its source file.
 
-The [regional loaders](src/region/) use HDF5 population ranges (`IDranges`), cell locations (`Locs/HC` and `Locs/EC`) and lists of postsynaptic IDs (`Div`). The [generator](../connectivity/) creates these data. The [matrix plotters](../figures/connectivity_matrices/) read them. Both Run and Optimize validate the input neuron counts, event IDs and time coverage. Check the neuron ordering independently.
+</details>
 
-### Set the targets and search settings
+## Electrophysiology and model inputs
 
-Replace each `target_psd_file` with a path on your machine. This field is required. A failed read can log an error and allow the search to continue. The evaluator discards the full-spectrum discrepancy. The beta power ratio still enters the loss.
+Start these commands in the repository root (`HippoModel/`). If you already have a connectivity HDF5 and the required spike trains, [go directly to Step 1](#step-1-configure-your-region). Plotting figures is optional.
 
-File inputs rewind between evaluations. Network state carries over. The [main configuration guide](../README.md#what-to-configure) lists the settling and recording settings for each region.
+### Unitary postsynaptic potentials
 
-In `[optimizer]`, `max_iterations = 300` includes initialization as iteration 1. A rebuild consumes one iteration. The bounded Nelder–Mead search uses progressive excitation/inhibition adjustments and stops at the limit or when the best loss reaches the absolute `tolerance` of 1.0. The template rebuilds the simplex when improvement falls below 1.5% over 12 iterations, retaining the best vertex and applying log-normal jitter (log SD 0.3) within bounds. Set `rebuild_simplex_trigger = "OFF"` to disable this behavior.
+The [electrophysiology folder](electrophysiology/) contains MATLAB code for the neuronal firing traces and unitary postsynaptic potential (PSP) matrices in Fig. 3. The [inter-regional script](electrophysiology/InterRegion/plot_conn_PSP_izhi_inter.m) plots inputs between regions. The [intra-regional script](electrophysiology/IntraRegion/plot_conn_PSP_izhi_intra.m) plots local connections and intrinsic firing. Both read the supplied CSV tables.
 
-### Use network-optimized synaptic weights
+<details>
+<summary>Plot both PSP matrices in MATLAB</summary>
 
-See [synaptic weights](../README.md#synaptic-weights) for the distinction between initial weights and optimized scaling factors. In the Run log, `baseline` denotes the initial weight, `scale` the scaling factor and `weight` their product.
+Each script clears the MATLAB workspace. Run them in separate sessions to save `inter.png` and `intra.png` in a new directory. The PSP scale bars represent 0.5 mV and 100 ms.
 
-- **Reuse a fit.** Point `weights_file` at the complete export. Run verifies region, scale label, connection names, order and factor count. Verify the HDF5 checksum separately. Preserve the header and order lines. A log row alone will fail validation.
-- **Select another weight source.** `"baseline"` uses unit factors. `"compiled"` selects the legacy C++ vectors, supplied as all ones. Earlier executables used `"optimized"` for those compiled vectors. File-based factors only require a restart.
+```bash
+export PSP_OUT="$(mktemp -d "$PWD/psp-preview.XXXXXX")"
+matlab -batch "set(groot,'defaultFigureVisible','off'); run('electrophysiology/InterRegion/plot_conn_PSP_izhi_inter.m'); exportgraphics(gcf,fullfile(getenv('PSP_OUT'),'inter.png'),'Resolution',150)"
+matlab -batch "set(groot,'defaultFigureVisible','off'); run('electrophysiology/IntraRegion/plot_conn_PSP_izhi_intra.m'); exportgraphics(gcf,fullfile(getenv('PSP_OUT'),'intra.png'),'Resolution',150)"
+printf '%s\n' "$PSP_OUT"
+```
 
-### Change the loss function
+</details>
 
-The [network objective in the paper](https://pmc.ncbi.nlm.nih.gov/articles/PMC13738966/) adds firing-rate loss, population correlation loss and oscillation loss.
+### Single-neuron-level optimization of synaptic dynamics
 
-$$
-L^n = L_R + L_C + L_O,\qquad
-L_q = \sum_k \frac{\left|M_k^{(q),\mathrm{sim}} - M_k^{(q),\mathrm{target}}\right|}{\left|M_k^{(q),\mathrm{target}}\right|}.
-$$
+Stage 1 fits synaptic parameters to the amplitude and half-height width of a unitary PSP. [optimize_Izhi_PSP.m](electrophysiology/optimize_Izhi_PSP.m) demonstrates the fit for one connection. See the [MATLAB fitting instructions](electrophysiology/README.md#single-connection-fitting-example) for the required toolboxes and example command. The matrix scripts use existing tables, and the C++ model reads its own initial weights. The [parameter guide](electrophysiology/README.md#relating-the-tables-to-stage-2) explains how to compare them.
 
-Each term sums absolute relative errors over the populations measured for that term. Use positive targets.
+### Python setup
 
-- **Firing rate** uses the mean rate of each modeled population. The lower and upper rate bounds guide the optimizer's excitation/inhibition updates.
-- **Population correlation** uses spatial correlation in the principal-cell population (DG granule cells or CA3/CA1 pyramidal cells).
-- **Oscillation** uses the beta power ratio of that population for the experiment in Fig. 4d. For several selected bands, calculate the error for each band and average those errors.
+Create this environment once for connectivity generation, plotting and MEC spike generation. Reactivate it with `source .venv/bin/activate` in each new Bash session.
 
-To edit the objective, locate `result.total_loss` inside `objective()` in the relevant evaluator.
+```bash
+python3.11 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements-figures.txt
+```
 
-| Region | Source file |
-| --- | --- |
-| DG | [src/loss/DGEvaluator.cpp](src/loss/DGEvaluator.cpp) |
-| CA3 | [src/loss/CA3Evaluator.cpp](src/loss/CA3Evaluator.cpp) |
-| CA1 | [src/loss/CA1Evaluator.cpp](src/loss/CA1Evaluator.cpp) |
+### Generate connectivity
 
-[NetworkLoss.h](include/hippomodel/loss/NetworkLoss.h) defines the relative error and band average. [EvaluationResult.h](include/hippomodel/loss/EvaluationResult.h) sums the population errors and selects the oscillation bands. Rebuild with `cmake --build build -j 4` after C++ changes. For new targets and recording windows, edit `config/hippomodel_optimization.toml` and restart the optimizer.
+[generate_connectivity.py](connectivity/generate_connectivity.py) generates an HDF5 file containing population ID ranges, neuron positions and postsynaptic partners for each presynaptic neuron. Set population sizes and output paths in [settings.py](connectivity/settings.py). The [sampler](connectivity/stochastic_connectivity.py) imports the [Cython implementation](connectivity/fast_sampler.pyx) and falls back to Python if compilation fails.
+
+<details>
+<summary>Generate a new 1/10-scale HDF5 file with 32-bit IDs</summary>
+
+1. Activate the [Python environment](#python-setup). Install MPI and a C compiler. Under `connectivity/`, place the four [external input directories](#generator-input-checksums) named `EC_dist/`, `Associational/`, `MossyFiber/` and `SchafferCollaterals/`. Use only trusted pickle files.
+2. From the repository root, run the following commands in a fresh working copy. The example selects 1/10 scale and 32-bit IDs for compatibility with the matrix plotters. The generator defaults to 1/15 and 24-bit IDs. The command stops if the example output already exists.
+
+```bash
+python -m pip install Cython==3.0.0 mpi4py==3.1.6
+(
+  set -e
+  cd connectivity
+  export CONN_SCALE_N=10 CONN_DIV_ID_BITS=32
+  python -c 'import stochastic_connectivity as sc; assert sc._fast_sampler is not None'
+  if [[ -e CA1_ECscale2_data_divergence_scale10.h5 ]]; then
+    echo "Output already exists. Use a fresh working copy." >&2
+    exit 1
+  fi
+  mpiexec -n 1 python generate_connectivity.py
+)
+```
+
+With the supplied output directory, the result is `connectivity/CA1_ECscale2_data_divergence_scale10.h5`. Once you create `network/inputs/` in Step 1, link the file there and set `connectivity_h5 = "inputs/CA1_ECscale2_data_divergence_scale10.h5"` for a new simulation. Use the original connectivity file to replay a study run. Scale alone does not recover the historical mossy-cell and interneuron counts or the original synaptic partners.
+
+</details>
+
+### Connectivity matrices
+
+[plot_connectivity_matrices.py](figures/connectivity_matrices/plot_connectivity_matrices.py) reads an existing divergence HDF5 with 32-bit IDs and exports the inter-regional (Fig. 2e) and intra-regional (Fig. 2g) matrices for DG, CA3 and CA1. Choose a fresh output directory.
+
+```bash
+read -r -p "Absolute path to the 1/10 HDF5 file: " h5
+python figures/connectivity_matrices/plot_connectivity_matrices.py --h5 "$h5" --out outputs/fig2
+```
+
+For one matrix, append `--panel intra --region DG`. The [plotter](figures/connectivity_matrices/plot_connectivity_matrices.py) exports counts and density as SVG files. It also saves the DG intra-regional panel as `Fig2g_DG_counts` and `Fig2g_DG_density` in SVG and PNG formats. Keep the input checksum with the run's `completed.json`.
+
+<details>
+<summary>Fig. 2 source files and interpretation</summary>
+
+The original EC → DG and EC/CA3 → CA1 scripts reference `CA1EC_scale2_DGMC_scale5_data_divergence_scale10.h5`. The remaining four reference `CA1_ECscale2_data_divergence_scale10_fixed.h5`. Both names indicate the same scale. Their equivalence remains unverified. The revised DG panel used the first file, with SHA-256 `4c249cee25288bd9665bee255a6f762f272fb5876894b912fe3354f90977a343`.
+
+Rows are presynaptic and columns are postsynaptic. The plotting CSV selects panels using `Wt_init`. The HDF5 file supplies actual synaptic partners. The revised DG panel shows the projections enabled in the [simulated network](network/src/region/DG/DGConnectionSetup.cpp). A blank panel does not establish anatomical absence.
+
+Each panel has its own grayscale maximum. Density divides the contact count in a bin by the product of its presynaptic and postsynaptic population counts. LEC afferents use the transverse coordinate. Other afferents use the dorsoventral coordinate.
+
+</details>
+
+### Entorhinal input
+
+If you have the [EC recordings](entorhinal/README.md), use them directly in [Step 1](#step-1-configure-your-region). To generate medial entorhinal cortex (MEC) spikes, activate the [Python environment](#python-setup). Supply the lateral entorhinal cortex (LEC) recordings separately.
+
+1. Using only trusted files, put `gridMapCoefficients.pickle` and `gridCellTopography.pickle` in `entorhinal/`. In [test_GridCell_adjustmean.py](entorhinal/test_GridCell_adjustmean.py), point `fname_con` to the connectivity HDF5.
+2. Select one `IDrange_EC_MEC` line and set `N_MEC` to match. For the study network, use `MEC` with `66000` for layer II or `MEC3` with `128000` for layer III.
+3. **To change the firing rate**, edit `targeted_mean` in Hz (currently `2.4`). The `2.1` in `mean_str` labels the file only. Set `file_name` to a fresh output name, such as `"MEC2.dat"` or `"MEC3.dat"`.
+4. Run the command below once per layer from the repository root. Use the resulting `.dat` files as MEC inputs in [Step 1](#connectivity-and-spike-files).
+
+```bash
+(cd entorhinal && python test_GridCell_adjustmean.py)
+```
+
+## Step 1. Configure your region
+
+Run Steps 1–3 from `HippoModel/network/`. From the repository root, enter the C++ project directory.
+
+```bash
+cd network
+mkdir -p inputs results
+```
+
+On the lab workstation, you can also start with `cd "$HOME/CARLsim/projects/HippoModel/network"`. On other computers, use the path to your checkout.
+
+There are two configuration files, one per command. Each launch reads its file, so after a configuration edit you can go straight to [Step 3](#step-3-optimize-or-run-the-network). Replace `<Region>` below with `DG`, `CA3` or `CA1`.
+
+- [config/hippomodel_optimization.toml](network/config/hippomodel_optimization.toml) is read by `hippomodel_optimize_<Region>`.
+- [config/hippomodel_run.toml](network/config/hippomodel_run.toml) is read by `hippomodel_run_<Region>` for fixed-weight simulations.
+
+For a first test without the research data, go to [Step 2](#step-2-build-the-executables) and then run the [small DG example](#optional-small-dg-example).
+
+### What to configure
+
+Edit the existing keys for the region you want to run. Each command rejects settings specific to the other command.
+
+| Section | File | What to set |
+| --- | --- | --- |
+| `[paths.<Region>]` | Both | Set `connectivity_h5` to the HDF5 file. With `network_scale = "auto"`, the label comes from the final `_scaleN` in the filename. In the optimization file, set `target_psd_file` and `output_dir`. |
+| `[inputs.<Region>.<population>]` | Both | Set `file` to the spike train for that input population. |
+| `[simulation]` | Both | Set `seed`, `num_gpus` and `integration_step`. To choose the backend, add `mode = "CPU"` or `mode = "GPU"` (default). |
+| `[run]` | Run | Set `run_time` in whole seconds (40 in the supplied file) and choose `weights` as described below. |
+| `[run.spike_monitor.<Region>]` | Run | Set a group to `"DEFAULT"` to write its spike file. Set it to `"NULL"` or omit it to skip recording. |
+| `[optimizer]` | Optimize | Set the loss threshold `tolerance` and iteration limit `max_iterations`. |
+| `[loss.<Region>]` | Optimize | Set settling time `Run_Time` and recording duration `Measure_Time` in whole seconds, firing-rate targets and bounds, correlation and oscillation targets. |
+
+### Connectivity and spike files
+
+The study used a **1/10-scale** network. The original HDF5 and EC spike recordings are external data. The templates contain different scales and workstation paths. For a full DG → CA3 → CA1 run, select the same HDF5 file for every region in both TOMLs. You can use other scales with matching inputs.
+
+Place the HDF5 and spike files or symbolic links under `network/inputs/`. Paths in the TOMLs resolve from the launch directory (`network/`). For example, edit these keys in `[paths.DG]`, `[paths.CA3]` and `[paths.CA1]` for the original 1/10 file.
+
+```toml
+connectivity_h5 = "inputs/CA1EC_scale2_DGMC_scale5_data_divergence_scale10.h5"
+network_scale = "auto"
+```
+
+Set the `file` keys in the selected TOML files as shown below. The four `inputs/` names are local aliases. For DG alone, supply just the first two recordings. If starting with CA3 or CA1, supply the upstream recordings listed for that region. The [EC input inventory](entorhinal/README.md) identifies the original files.
+
+| Input section | `file` | Supplied by |
+| --- | --- | --- |
+| `[inputs.DG.EC_LEC]` | `"inputs/LEC2.dat"` | Layer II LEC |
+| `[inputs.DG.EC_MEC]` | `"inputs/MEC2.dat"` | Layer II MEC |
+| `[inputs.CA3.EC_LEC]` | `"results/spk_EC_LEC.dat"` | DG Run |
+| `[inputs.CA3.EC_MEC]` | `"results/spk_EC_MEC.dat"` | DG Run |
+| `[inputs.CA3.DG_GC]` | `"results/spk_DG_GC.dat"` | DG Run |
+| `[inputs.CA1.EC_LEC3]` | `"inputs/LEC3.dat"` | Layer III LEC |
+| `[inputs.CA1.EC_MEC3]` | `"inputs/MEC3.dat"` | Layer III MEC |
+| `[inputs.CA1.CA3_PC]` | `"results/spk_CA3_PC.dat"` | CA3 Run |
+
+In `hippomodel_run.toml`, keep `DG_GC`, `EC_LEC` and `EC_MEC` set to `"DEFAULT"` under `[run.spike_monitor.DG]`. Keep `CA3_PC` and `CA1_PC` enabled in their own regions. Leave external input monitors in CA3 and CA1 at `"NULL"` to protect upstream recordings.
+
+Each recording must match the input population size and cover the full run or one optimization evaluation (`Run_Time + Measure_Time`). The templates use 40 integration steps per millisecond and 15-second measurements. The [preprint Methods](https://pmc.ncbi.nlm.nih.gov/articles/PMC13738966/) report 10 steps per millisecond and 2-second measurements. Check the original experiment settings before comparing results.
+
+### Synaptic weights
+
+The [preprint Methods](https://pmc.ncbi.nlm.nih.gov/articles/PMC13738966/) use conductances obtained by fitting unitary PSPs in Stage 1 as the **initial synaptic weights** for Stage 2. You can also define your own initial weights in [DG](network/src/region/DG/DGBaselineWeights.cpp), [CA3](network/src/region/CA3/CA3BaselineWeights.cpp) and [CA1](network/src/region/CA1/CA1BaselineWeights.cpp). Rebuild after changing those C++ tables. The [PSP tables](electrophysiology/README.md#relating-the-tables-to-stage-2) are used separately for plotting.
+
+For each projection, **network-optimized synaptic weight = initial synaptic weight × optimized scaling factor**, before any location-dependent adjustments.
+
+- **Run with initial weights** — set `weights = "baseline"` in `[run]`. Each scaling factor is 1.
+- **Run with previously optimized weights** — set `weights = "optimized"`. Uncomment `weights_file` in each relevant `[paths.<Region>]` section of `hippomodel_run.toml` and point it to the saved factors. Use the initial weights from the same experiment.
+- **Optimize new weights** — set both columns below. Optimize writes the factors on successful completion. Run reads them with `weights = "optimized"`. Changing the factor file requires only a restart.
+
+| Section | `weights_file` in `hippomodel_run.toml` | `output_dir` in `hippomodel_optimization.toml` for a new fit |
+| --- | --- | --- |
+| `[paths.DG]` | `"outputs/fit/DG/DG_best_scaling_factors(scale10).txt"` | `"outputs/fit/DG"` |
+| `[paths.CA3]` | `"outputs/fit/CA3/CA3_best_scaling_factors(scale10).txt"` | `"outputs/fit/CA3"` |
+| `[paths.CA1]` | `"outputs/fit/CA1/CA1_best_scaling_factors(scale10).txt"` | `"outputs/fit/CA1"` |
+
+## Step 2. Build the executables
+
+From `HippoModel/network/`, set the two userconn paths to your installed CARLsim6 libraries and matching source tree. The build creates `hippomodel_optimize_<Region>` and `hippomodel_run_<Region>` for each region.
+
+```bash
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release \
+  -DHIPPOMODEL_CARLSIM_PREFIX="$HOME/CARLsim/userconn/carlsim" \
+  -DHIPPOMODEL_CARLSIM_SOURCE="$HOME/CARLsim/userconn/CARLsim6" &&
+cmake --build build -j 4 &&
+ls build/hippomodel_{optimize,run}_{DG,CA3,CA1}
+```
+
+After changing a `.cpp` or `.h` file, rebuild with `cmake --build build -j 4`. [RuntimeConfig.cpp](network/src/config/RuntimeConfig.cpp) reads the TOML at startup, so changing file paths, targets, run duration or scaling factor files requires only a restart.
+
+## Step 3. Optimize or run the network
+
+Stay in `network/`. **Choose one regional command at a time.** To simulate with initial or previously optimized weights, go directly to [Run](#run-the-network-with-fixed-synaptic-weights). To fit new weights, start with [Optimize](#optimize-the-scaling-factors).
+
+### Optimize the scaling factors
+
+In `config/hippomodel_optimization.toml`, set a fresh `output_dir` and your local `target_psd_file` under `[paths.<Region>]`. For DG, the following template values set the search limits and the granule-cell firing rate, spatial correlation and beta power ratio targets. Keep the other keys in these sections.
+
+```toml
+[optimizer]
+tolerance = 1.0
+max_iterations = 300
+rebuild_simplex_trigger = "ON"
+rebuild_improvement_below_percent = 1.5
+rebuild_K_iterations = 12
+rebuild_jitter_sigma = 0.3
+
+[loss.DG]
+Run_Time = 5
+Measure_Time = 15
+targetMeanDGGC = 0.66
+lowerDGGC = 0.4
+upperDGGC = 0.92
+targetGCcorr = 0.2
+targetGCBeta = 0.3
+```
+
+Choose the command for your region.
+
+```bash
+./build/hippomodel_optimize_DG --config config/hippomodel_optimization.toml
+```
+
+```bash
+./build/hippomodel_optimize_CA3 --config config/hippomodel_optimization.toml
+```
+
+```bash
+./build/hippomodel_optimize_CA1 --config config/hippomodel_optimization.toml
+```
+
+The optimizer minimizes the sum of firing-rate, population correlation and oscillation losses. Look in the region’s `output_dir` for the Nelder–Mead log, component errors and `<Region>_best_scaling_factors(scaleN).txt`. DG also writes `DG_training_scaleN/evaluations.csv` and `metadata.csv`. DG refuses an existing training directory. CA3 and CA1 can overwrite earlier logs.
+
+<details>
+<summary>Nelder–Mead settings and reference spectra</summary>
+
+With the supplied settings, if the best loss improves by less than 1.5% over 12 iterations, the next iteration rebuilds the simplex. The optimizer keeps the best vertex and perturbs each of its scaling factors by a log-normal multiplier with log standard deviation 0.3, clipped to the allowed bounds. Initialization counts as iteration 1. Each rebuild consumes one iteration. Optimization stops at the loss tolerance or iteration limit.
+
+The CA3 template references a DG spectrum and the CA1 template references a CA3 spectrum. Check those paths for your experiment. The current objective uses the beta power ratio. The full-spectrum discrepancy and gamma error are excluded. See [search settings and loss functions](network/README.md#set-the-targets-and-search-settings).
+
+</details>
+
+### Run the network with fixed synaptic weights
+
+In `config/hippomodel_run.toml`, set `weights = "baseline"` to use initial weights or `weights = "optimized"` to load the [saved scaling factors](#synaptic-weights). Choose the command for your region.
+
+```bash
+./build/hippomodel_run_DG --config config/hippomodel_run.toml
+```
+
+```bash
+./build/hippomodel_run_CA3 --config config/hippomodel_run.toml
+```
+
+```bash
+./build/hippomodel_run_CA1 --config config/hippomodel_run.toml
+```
+
+**Spike files are overwritten.** Each recorded group writes `results/spk_<group>.dat`. Save previous results before a rerun. Use separate working directories for concurrent experiments. Run records from time zero, including the initial transient. Optimize discards the settling interval before each measurement.
+
+### Run all three regions
+
+For fixed weights, run **DG → CA3 → CA1** in order. For new optimization, set `weights = "optimized"` and the three `weights_file` paths in the Run TOML, then follow this sequence.
+
+| Order | Commands from Step 3 | Check before continuing |
+| --- | --- | --- |
+| 1 | Optimize DG, then run DG | `results/spk_DG_GC.dat`, `results/spk_EC_LEC.dat` and `results/spk_EC_MEC.dat` feed CA3. |
+| 2 | Optimize CA3, then run CA3 | `results/spk_CA3_PC.dat` feeds CA1 together with the layer III EC recordings. |
+| 3 | Optimize CA1, then run CA1 | Inspect `results/spk_CA1_PC.dat` and the other monitored populations. |
+
+Optimize exports scaling factors. Run generates the spike files for the next region. If you already have matching upstream recordings, you can start with CA3 or CA1.
 
 ## Adding a neuron type or a connection
 
-This example adds `CA1_SCA` and `CA1_PC -> CA1_SCA`. C++ paths below are relative to `network/`. Edit the TOMLs in `config/`. The [Python connectivity generator](../connectivity/) is in the repository's `connectivity/` directory. For a run with initial weights, update four C++ files and add a TOML monitor line to record the new group. Optimization needs the additional steps below. Rebuild after C++ edits.
+Open [network/src/region/](network/src/region/) and select `DG`, `CA3` or `CA1`. The [C++ file guide](network/README.md#choose-what-to-edit) covers cell models, connection definitions, weights, delays and optimization bounds. The [CA1 SCA walkthrough](network/README.md#adding-a-neuron-type-or-a-connection) follows a new cell type and projection from the HDF5 generator through C++ setup, TOML recording, optimization and tests. To change the loss formula, edit the [regional evaluators](network/README.md#change-the-loss-function) and repeat Step 2.
 
-1. **Generate the connectivity first.** This example assumes an HDF5 file without `CA1_SCA`. In the [Python connectivity generator](../connectivity/), population counts are in `settings.py` (SCA is commented out), CA1 cell and connection data are in `num_synapses_CA1.py`, and spatial connectivity parameters are in `stochastic_connectivity.py`. Apply the intended population scaling explicitly (for example, `2740 // scale_N` if that scaling rule is appropriate). In the lab template the division is inside a comment. Complete the new type and connection there and regenerate the file. It must contain `IDranges/CA1/SCA`, the corresponding rows in `Locs/HC`, and `Div/CA1-PC/CA1-SCA/<pre ID>` datasets with the synapses. Point `[paths.CA1].connectivity_h5` in the relevant TOML file to it. A C++ `connect` line does not create these synapses.
+## Troubleshooting the executable
 
-2. **`src/region/CA1/CA1LoadConnectivity.cpp` — add one group-table row.** The fields are the CARLsim name, ID range path, and name under `Div`:
+If startup reports an undefined `setUserConnectivity` symbol, check which CARLsim libraries the program loads. They should resolve to the userconn installation selected in Step 2.
 
-   ```cpp
-   {"CA1_SCA", "IDranges/CA1/SCA", "CA1-SCA"},
-   ```
+```bash
+ldd build/hippomodel_optimize_DG | grep carlsim
+```
 
-3. **`src/region/CA1/CA1ModelSetup.cpp` — create and configure the group.** In `createCA1Groups()`, add:
+See [tests and troubleshooting](network/README.md#tests-and-troubleshooting) for input coverage, factor files and CTest commands.
 
-   ```cpp
-   const int num_CA1_SCA = static_cast<int>(connectivity.loc_x.at("CA1_SCA").size());
-   int CA1_SCA = sim.createGroup("CA1_SCA", num_CA1_SCA, INHIBITORY_NEURON);
-   groupIDs["CA1_SCA"] = CA1_SCA;
-   ```
+## Network dynamics and spatial firing
 
-   In `configureCA1CellModels()`, add `setConductances` and `setNeuronParameters` calls using `group_ids.at("CA1_SCA")` and the validated SCA conductance and Izhikevich parameters. Parameters copied from another type are placeholders until validated.
+The analysis scripts are under [figures/activity/](figures/activity/). Paths in the sections below start at the repository root. If you are still in `network/`, run `cd ..` first.
 
-4. **`src/region/CA1/CA1ConnectionSetup.cpp` — add the connection.** For example, the numerical conductance multipliers below are placeholders:
+These scripts analyze the activity measures in Figs. 4 and 5. Their correspondence to the original figure exports has not been verified.
 
-   ```cpp
-   const int CA1_SCA = group_ids.at("CA1_SCA");
-   connectionIDs["CA1PC_CA1SCA"] = sim.connect(CA1_PC, CA1_SCA, myConn, 1.0, 0.0, SYN_FIXED);
-   ```
+| Panel | Analysis | Required data |
+| --- | --- | --- |
+| 4c | [Nelder–Mead comparison](figures/activity/OptFIgure_Ablation.m) | Four sets of optimization logs. The script currently references scale500 files. |
+| 4d | [Spatial correlation and beta power](figures/activity/CorrPSD_analysis_beta.m) | `locs_DGGC.dat` and four DG granule-cell recordings for the low and high target combinations. |
+| 5a | Rasters, correlations, rates and power spectra for [DG](figures/activity/demoOAT_DG_modify_updated.m), [CA3](figures/activity/demoOAT_CA3_modify_updated.m) and [CA1](figures/activity/demoOAT_CA1_modify_updated.m) | Regional spike trains, cell positions in neuron ID order and the analysis intervals. |
+| 5b,c | [Spatial firing maps and information distributions](entorhinal/test_ECGrid_PlaceCell_SimData_loadMEC_selectedFiltered_zscore_jet_spatialScoreHist_KDE_area1_sharedY.py) | The trajectory and corresponding spike times and cell IDs. |
 
-   The example sets the slow multiplier to zero, making this a fast-only projection. Validate both multipliers before use. Review `src/network/CA1ConnectionGenerator.cpp` for spatial weight gradients and delay rules. A new presynaptic type defaults to velocity 0.13 unless explicitly handled. Use a unique connection name and connect each group pair only once. These lines define the optimizer parameter order and the `nelder_mead_output` column order. Adding or moving a line changes that order: old output rows and scaling-factor vectors must be matched again by connection name before reuse. The export records the ordered names and the runner rejects a mismatch.
+For the MATLAB spike analyses, work in a separate copy of [figures/activity](figures/activity/). Set [initOAT.m](figures/activity/initOAT.m) to the local CARLsim Offline Analysis Toolbox, verify `which SpikeReader` in MATLAB and place the `locs_*.dat` position files beside the scripts. Relative `../results/` paths refer to the directory one level above `activity/`. The ablation script has a separate `baseDir`. Review each file list before execution.
 
-5. **`src/region/CA1/CA1BaselineWeights.cpp` — add one baseline-map entry** in `CA1BaselineWeights()` (weight below is a placeholder):
+The repository does not include the original Fig. 4a benchmark series or the artwork for Fig. 4b. The [network guide](network/README.md#reproducing-the-preprint) describes the inputs needed to reproduce a study run.
 
-   ```cpp
-   {"CA1PC_CA1SCA", 0.1f},
-   ```
+## Generator input checksums
 
-   For `weights = "optimized"`, generate a new export for the updated model. For `weights = "compiled"`, `CA1OptimizedScalingFactors()` in the same file needs one more number, at the new connection's position (the order of the `connectionIDs` lines); factors from an optimization run made before the new connection was added no longer fit.
+<details>
+<summary>External input files and SHA-256 checksums</summary>
 
-6. **`config/hippomodel_run.toml` — record the new group.** Under `[run.spike_monitor.CA1]`, add `CA1_SCA = "DEFAULT"`. Use `"NULL"` or omit the line to skip its spike file. Steps 1–6 cover a run with initial weights. For a new connection between existing types, update the connectivity, connection line and baseline entry. Update the scaling factors for runs with optimized weights and the bounds for optimization.
+To verify the complete set of anatomical and MEC inputs on Linux, place the files at the listed paths and run this command from the repository root.
 
-7. **For optimization: `src/region/CA1/CA1OptimizationBounds.cpp` — add a lower/upper bound pair and one `packBounds` row.** For example (bounds are placeholders), declare the variables beside the other bounds and insert the row in the initializer list:
+```bash
+awk -F '\t' 'length($3) == 64 && $3 ~ /^[0-9a-f]+$/ {print $3 "  " $1}' README.md | sha256sum -c -
+```
 
-   ```cpp
-   double lowerCA1PC_SCA = 0.01, upperCA1PC_SCA = 10.0;
-   // In packBounds:
-   {"CA1PC_CA1SCA", lowerCA1PC_SCA, upperCA1PC_SCA},
-   ```
+```text
+relative_path	bytes	sha256
+connectivity/EC_dist/1-DG39DY_Lateral_mat.npy	693216	2dcf50857f40495d629e8cc895c58157b56db80c719542811f48ce4dca043abe
+connectivity/EC_dist/1-DG39DY_Medial_mat.npy	751328	f9c7f1e7854a7c86170885ff90d67e270a3e17fb0564485be507406af525ef9b
+connectivity/EC_dist/10-DG25FB_Lateral_mat.npy	693216	0e56c6eed0264a729d1f324328d2116c8994a6de996c237fd16e6bd4002f060e
+connectivity/EC_dist/10-DG25FB_Medial_mat.npy	751328	24dda0fc9f3b97ea08da60aa4464aa5c08be006377aa9a321ed45f14771b9544
+connectivity/EC_dist/11-DG35DY_Lateral_mat.npy	693216	5f19faf452e90ca5efeac7994281a82b7fd948642507a3c912fcfea399ed4ea7
+connectivity/EC_dist/11-DG35DY_Medial_mat.npy	751328	eea5478cbf0692f47bf20f56bb9d7a2226c4ff94331eef3500528c58523edee0
+connectivity/EC_dist/12-DGEC18FB_Lateral_mat.npy	693216	e3728de7136a382ae27db8737e648956be27f3c62445f7394dbf313f4b70bb8c
+connectivity/EC_dist/12-DGEC18FB_Medial_mat.npy	751328	b9f4163dc0d8f3fa8c24ddb543d4b549ee2d3aaa38969cb4266b97b7232f1d3f
+connectivity/EC_dist/13-DGEC11DY_Lateral_mat.npy	693216	a7580ea78165da013131d17d066c6e2fd64ac444ea0a43684470c48d78768464
+connectivity/EC_dist/13-DGEC11DY_Medial_mat.npy	751328	7bce8be151b4b7f577d082c59275400374a47b2ca460331799f0de2eb24907fc
+connectivity/EC_dist/2-DG36DY_Lateral_mat.npy	693216	adc3e01de368f85f9e8867e0f2f9864dccf42dbf35a199d772d0fd762cc7a4ff
+connectivity/EC_dist/2-DG36DY_Medial_mat.npy	751328	d26256417e6950e7fa9a497311ddbceefe5e414e7fdf4a39478c9c57bf6725e2
+connectivity/EC_dist/3-DGEC16DY_Lateral_mat.npy	693216	79a8acccfb9f09d5461347cbf6b7bb230e59e59e169a72473026fac1b02806ae
+connectivity/EC_dist/3-DGEC16DY_Medial_mat.npy	751328	8142c87e76659d5d7cdc973ef40eadb096fa888437b4b07b1e7f69c7efe8e60f
+connectivity/EC_dist/4-DGEC15FB_Lateral_mat.npy	693216	2efcedf1c3cc74a4eaf468d4d172ca3ef1056a81f93b1e44eab07dd0475dd984
+connectivity/EC_dist/4-DGEC15FB_Medial_mat.npy	751328	a752457d7c4f36e1f67000bbb0f2dcdd1169b86e98d1e4e218a8dcfe51ba5897
+connectivity/EC_dist/5-DG24FB_Lateral_mat.npy	693216	218ecdd61d35a7c29a7a9e2f438c84b8602dc384a8c3883d087470e824a4c002
+connectivity/EC_dist/5-DG24FB_Medial_mat.npy	751328	7da690f229d05b1093a5bd39fe774894ee4f08a9354652e319b071de9414ec55
+connectivity/EC_dist/6-DG44FB_Lateral_mat.npy	693216	73a4ef40236272529ff248ef100d0a3c1b530a67aaa6757896624009c997928d
+connectivity/EC_dist/6-DG44FB_Medial_mat.npy	751328	814eb850cd2f0ee3b22a169e4314d5c8f1ed7393845010bf56728c29a8cd063d
+connectivity/EC_dist/7-DG44DY_Lateral_mat.npy	693216	5f6f6ccd887c6c3f81e89cd074dbe33611bfe469e0d7c2cbd463907099d8ea8e
+connectivity/EC_dist/7-DG44DY_Medial_mat.npy	751328	646ef615ed351d73e779226629bd209ff95dc303931d7a95f74bb936108872bb
+connectivity/EC_dist/8-DG43DY_Lateral_mat.npy	693216	8a8823bb446b9f1b7343428abe091d2ac5d56a290ff525af46ae0c5e4f9a8701
+connectivity/EC_dist/8-DG43DY_Medial_mat.npy	751328	89d9404d56a9d7f15e25ec7dbf239328a9d62f3e0da2228b17279605af6b42db
+connectivity/EC_dist/9-DG34FB_Lateral_mat.npy	693216	ccd716469d73a5b0b4f675d833ac26ae92dc29e38ede5a767a23ddae50cac51c
+connectivity/EC_dist/9-DG34FB_Medial_mat.npy	751328	ebc388a80fa55faf52ec4a78b58279b182fedde852c93286fa9cddb5018140fe
+connectivity/Associational/CA3assoc_spline_data_less-skew.pickle	15714	9f6686ce0704a4b3089e37d8c7007df97f8668d2953bd27b9fc62092e97f7a74
+connectivity/Associational/rad_ori_split.pickle	268	2d6531407721b20a950b8c2f838289d800d08e0290bda934766e5969c821a121
+connectivity/MossyFiber/data_MFsynFactor_noconditions.pickle	257	9894601cba1d35ee94be607847f56cb4bfc85fa30dfad22ab3d3e7b4e4c0e60f
+connectivity/SchafferCollaterals/data_CA3a-CA1_con.pickle	1120	22faf92dc3984925ac95b79f2bfb04c209f062b0557860a690da9baa18c0a7f1
+connectivity/SchafferCollaterals/data_CA3b-CA1_con.pickle	1120	3ec94abaa5126d9d8f5d51ad8c18bfd248e997fba6465019f49ebf141bce64c0
+connectivity/SchafferCollaterals/data_CA3c-CA1_con.pickle	1305	95479a73584d1f57081669aafb19695e71dd81b97e3d386a963e57c8522d0750
+connectivity/SchafferCollaterals/rad_ori_split_CA1.pickle	268	f77aae06417bdd47225556a7bcbd62750f15710c070f3852737d8f38ea2526b9
+entorhinal/gridCellTopography.pickle	710	894e3c74624c8d1c98af0d9cf2ac76a419f166dc6fc0d567a2b67a8e6ec6e5f8
+entorhinal/gridMapCoefficients.pickle	380	2d560f21721ff65940a8c4727bc957dedc8f67ead3a0b84d86e108b3dcdecf7a
+```
 
-   Bounds are packed by name. Runtime `ei_registrations`, `limitPair` and bounds order are automatic; there are no runtime index numbers to edit. EI inputs are classified using the presynaptic group's excitatory/inhibitory type.
+</details>
 
-8. **For optimization: `config/hippomodel_optimization.toml` — add three keys under `[loss.CA1]`.** These example rates in Hz are placeholders:
+## Related preprint
 
-   ```toml
-   targetMeanCA1SCA = 10.0
-   lowerCA1SCA = 5.0
-   upperCA1SCA = 15.0
-   ```
+Gene J. Yu, Chenlin Xu, Lars Niedermeier, Xiang Zhang, Hongwei Dong and Dong Song. [A Large-Scale Anatomically and Electrophysiologically Constrained Model of Hippocampus at Behavioral Time Scales](https://doi.org/10.21203/rs.3.rs-11447128/v1). Research Square, version 1. [Methods and figure legends](https://pmc.ncbi.nlm.nih.gov/articles/PMC13738966/)
 
-   `src/config/RuntimeConfig.cpp` maps these names to `CA1_SCA` automatically; it needs no edit.
+## Optional small DG example
 
-9. **For optimization: measure and score the new type.** Add `mon_ca1_sca` to `include/hippomodel/network/CA1NetworkContext.h` and create its spike monitor in `src/network/CA1NetworkBuilder.cpp`, following the existing `mon_ca1_*` entries. In `src/loss/CA1Evaluator.cpp`, start/stop recording it, collect its firing rates and mean, publish the mean with `ProgressiveEI::UpdateFiringRate`, and add `CA1_SCA` to `orderedOutputGroups()` and the printed rates. The ordered group list controls firing-rate scoring and log column order. EI registration itself is automatic in `include/hippomodel/optimizer/EIRegistration.h` and `src/workflow/OptimizeWorkflow.cpp`.
+After [Step 2](#step-2-build-the-executables), run the [small DG example](network/example_networks/README.md) from `HippoModel/network/`. It generates synthetic connectivity and Poisson input locally. A single evaluation reports nine population rates and a total loss. The 1,384 cells include the EC inputs. The example rates have no biological calibration.
 
-10. **If building unit tests: `unittest/test_connections.cpp` — update the frozen CA1 connection order and EI lists.** Adding a connection intentionally fails this regression test until its expected lists, including their indices, match the new network. Also update the CA1 dimensions in `unittest/test_optimization_bounds.cpp` and the compiled factor list, which is tested even when using file-based weights. Then [rebuild](#build) and run the tests.
+```bash
+./example_networks/DG_small/run_example.sh build
+```
 
-**What happens if you forget a step:**
+To fit the same synthetic network and replay it with optimized scaling factors, use the optional `--optimize` argument. Each invocation creates a new directory under `network/example_networks/DG_small/runs/`.
 
-- Missing `IDranges/CA1/SCA`: loading stops with an error naming the missing path. A valid group with no `Div` data for the connection produces `Warning: no synapses for ...` and zero synapses.
-- Missing baseline weight or bound: validation stops and names `CA1BaselineWeights.cpp` or `CA1OptimizationBounds.cpp`. Missing firing-rate values: validation stops and identifies `[loss.CA1]` in the optimization TOML. An unknown monitor name is rejected in the run TOML's monitor configuration.
-- Missing evaluator monitoring/publication: the optimizer stops after its first evaluation with an error naming `src/loss/CA1Evaluator.cpp`. Adding the group to the scored/logged list is also necessary to include its firing-rate error.
-
-## Tests and troubleshooting
-
-See the [C++ test guide](unittest/README.md#build-and-run) for the GoogleTest setup, commands and coverage.
-
-| Symptom | Check |
-| --- | --- |
-| Missing `setUserConnectivity` or an undefined symbol | [Check the loaded CARLsim libraries](../README.md#troubleshooting-the-executable) and verify that the headers and libraries come from the same userconn installation. |
-| Input too short | Check the last spike time, requested duration, population and upstream run. The coverage check allows the last spike to fall within the final second. |
-| Missing or mismatched factors | Check `[paths.<Region>].weights_file`, the selected HDF5 and the unchanged optimizer header and order line. |
-| Existing DG output | Choose a fresh `output_dir` rather than overwriting an earlier experiment. |
-
-## Reproducing the preprint
-
-For each figure, use the original connectivity, EC spike trains, optimized scaling factors and configuration for the corresponding experiment. Verify the measurement window, targets, parameter bounds and stopping tolerance against the archived run.
-
-Generated factor files are ignored by Git. Include the selected exports in the versioned data archive. Record the code revision, a clean userconn tag (or commit plus local patch), shared-library checksums, compiler and CUDA versions, hardware and backend, input checksums, both TOMLs, simulation seed, scaling factor file, analysis commands and expected metrics with tolerances. Archive the exact inputs before running the next stage. A fixed seed alone does not establish equivalence across hardware or across optimization and independent Run.
-
-The [figure guide](../README.md#network-dynamics-and-spatial-firing) records the current coverage. The publication archive and project license are pending. For release, supply the versioned code and data access links, attribution and reuse terms, and a citation for the archived version. See the [Nature Communications code and data policy](https://www.nature.com/ncomms/editorial-policies/reporting-standards).
+```bash
+./example_networks/DG_small/run_example.sh build --optimize
+```

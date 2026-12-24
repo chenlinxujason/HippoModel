@@ -1,0 +1,4 @@
+6804126e9145f5c04c9bc0c0e21b4a482fd144793165e0489ca78c56a7f6e26d  results/MEC_128000cells_1200.0sec(mean=2.1Hz,ymax=2.4,60x60cm,non-uniform grid field,d*10,min=0.1Hz)_SimData_MCscale5.dat
+fd183e7fee0baae12767dc098eac591131c00b0e06fdefea44b359f915d56fe7  results/MEC_66000cells_1200.0sec(mean=2.1Hz,ymax=2.4,60x60cm,non-uniform grid field,d_10,min=0.1Hz)_SimData_MCscale5.dat
+3c5aa683ce4ab27e19213e26f6d11a29a9e652d77b8f489de8b80bb55cf1b696  results/spk_EC_LEC_1200sec.dat
+1a5fb024e72e66776aea2567469a26e4f858debdbb27185874b7a1e85e454a1d  results/spk_EC_MEC.dat

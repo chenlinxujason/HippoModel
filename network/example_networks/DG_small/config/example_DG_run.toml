@@ -1,0 +1,32 @@
+# Used by run_example.sh build --optimize after the fitted export is available.
+[paths.DG]
+connectivity_h5 = "data/example_DG_scale5000.h5"
+network_scale = "auto"
+weights_file = "optimize/DG_best_scaling_factors(scale5000).txt"
+
+[inputs.DG.EC_LEC]
+poisson_rate_hz = 2.0
+
+[inputs.DG.EC_MEC]
+poisson_rate_hz = 2.0
+
+[simulation]
+seed = 42
+num_gpus = 1
+mode = "CPU"
+integration_step = 10
+
+[run]
+run_time = 35
+weights = "optimized"
+
+[run.spike_monitor.DG]
+DG_GC = "DEFAULT"
+DG_MC = "DEFAULT"
+DG_AAC = "DEFAULT"
+DG_BC = "DEFAULT"
+DG_BCCCK = "DEFAULT"
+DG_HICAP = "DEFAULT"
+DG_HIPP = "DEFAULT"
+DG_MOPP = "DEFAULT"
+DG_TML = "DEFAULT"

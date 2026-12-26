@@ -35,7 +35,7 @@ To verify all four original recordings including the earlier DG output, run `sha
 
 ## Related workstation files
 
-On the lab workstation, the following **candidate** inputs are in a sibling project. These paths are relative to `HippoModel/network/` on that workstation.
+On the USC Neural Modeling and Interface Lab workstation, the following **candidate** inputs are in a sibling project. These paths are relative to `HippoModel/network/` on that workstation.
 
 | Path from `HippoModel/network/` | Local check |
 | --- | --- |

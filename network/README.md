@@ -1,6 +1,6 @@
 # HippoModel C++ reference
 
-Use the [main README](../README.md#step-1-configure-your-region) to configure DG, CA3 or CA1, build the six executables and run or optimize the network. This reference covers source files, model changes, tests and troubleshooting.
+Use the [main README](../README.md#step-1-configuration) to configure DG, CA3 or CA1, build the six executables and run or optimize the network. This reference covers source files, model changes, tests and troubleshooting.
 
 ## Build
 
@@ -54,7 +54,7 @@ The [regional loaders](src/region/) use HDF5 population ranges (`IDranges`), cel
 
 Replace each `target_psd_file` with a path on your machine. This field is required. A failed read can log an error and allow the search to continue. The evaluator discards the full-spectrum discrepancy. The beta power ratio still enters the loss.
 
-File inputs rewind between evaluations. Network state carries over. The [main configuration guide](../README.md#what-to-configure) lists the settling and recording settings for each region.
+File inputs rewind between evaluations. Network state carries over. The [main configuration guide](../README.md#how-to-configure-the-two-toml-files) lists the settling and recording settings for each region.
 
 In `[optimizer]`, `max_iterations = 300` includes initialization as iteration 1. A rebuild consumes one iteration. The bounded Nelder–Mead search uses progressive excitation/inhibition adjustments and stops at the limit or when the best loss reaches the absolute `tolerance` of 1.0. The template rebuilds the simplex when improvement falls below 1.5% over 12 iterations, retaining the best vertex and applying log-normal jitter (log SD 0.3) within bounds. Set `rebuild_simplex_trigger = "OFF"` to disable this behavior.
 

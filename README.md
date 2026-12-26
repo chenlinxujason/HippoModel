@@ -1,6 +1,6 @@
 # HippoModel
 
-HippoModel is a CARLsim6-based C++ package for running and optimizing a large-scale spiking network model of the rat hippocampus. It includes 25 neuronal populations and 187 projections across the dentate gyrus (DG), CA3 and CA1. The three regions exchange spike recordings along the DG → CA3 → CA1 pathway.
+HippoModel is a CARLsim6-based C++ package for running and optimizing a large-scale spiking neuronal network model of the rat hippocampus. The model includes 25 neuron types and 187 neuron-type to neuron-type connections across the dentate gyrus (DG), CA3 and CA1.
 
 **Run the network** · [1. Configure your region](#step-1-configure-your-region) · [2. Build the executables](#step-2-build-the-executables) · [3. Optimize or run](#step-3-optimize-or-run-the-network)
 

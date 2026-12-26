@@ -177,7 +177,7 @@ If you have the [EC recordings](entorhinal/README.md), use them directly in [Ste
 (cd entorhinal && python test_GridCell_adjustmean.py)
 ```
 
-## Step 1. Configure your region
+## Step 1. Configuration
 
 Run Steps 1–3 from `HippoModel/network/`. From the repository root, enter the C++ project directory.
 
@@ -186,16 +186,16 @@ cd network
 mkdir -p inputs results
 ```
 
-On the lab workstation, you can also start with `cd "$HOME/CARLsim/projects/HippoModel/network"`. On other computers, use the path to your checkout.
+Use the path to your checkout. For instance, on the USC Modeling and Interface Lab workstation, you can start with `cd "$HOME/CARLsim/projects/HippoModel/network"`. 
 
-There are two configuration files, one per command. Each launch reads its file, so after a configuration edit you can go straight to [Step 3](#step-3-optimize-or-run-the-network). Replace `<Region>` below with `DG`, `CA3` or `CA1`.
+There are two configuration files in 'toml' format ('hippomodel_optimization.toml', and 'hippomodel_run.toml'). You can edit these two files to configure the network. 
 
 - [config/hippomodel_optimization.toml](network/config/hippomodel_optimization.toml) is read by `hippomodel_optimize_<Region>`.
 - [config/hippomodel_run.toml](network/config/hippomodel_run.toml) is read by `hippomodel_run_<Region>` for fixed-weight simulations.
 
 For a first test without the research data, go to [Step 2](#step-2-build-the-executables) and then run the [small DG example](#optional-small-dg-example).
 
-### What to configure
+### How to configure these two toml files
 
 Edit the existing keys for the region you want to run. Each command rejects settings specific to the other command.
 

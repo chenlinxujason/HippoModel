@@ -449,3 +449,12 @@ To fit the same synthetic network and replay it with optimized scaling factors, 
 ```bash
 ./example_networks/DG_small/run_example.sh build --optimize
 ```
+
+## Contact
+For questions, suggestions, or collaborations, please contact:
+Gene Yu: gene.jong.yu@gmail.com
+Chenlin Xu: jasonchenlinxu@outlook.com
+Dong Song: dsong@usc.edu
+
+
+

@@ -39,7 +39,7 @@ grep -n 'LEC_DGGC' src/region/DG/DG{ConnectionSetup,BaselineWeights,Optimization
 
 1. In `DGConnectionSetup.cpp`, `sim.connect(EC_LEC, DG_GC, myConn, 1.0, 0.11, SYN_FIXED)` defines the projection. The two numbers set fast and slow conductance multipliers.
 2. In `DGBaselineWeights.cpp`, the `LEC_DGGC` entry sets its initial synaptic weight to `0.4f`. For example, with a scaling factor of `1.5`, the pathway weight is `0.6` before any spatial adjustments.
-3. In `DGOptimizationBounds.cpp`, review `lowerLECGC`, `upperLECGC` and the `LEC_DGGC` entry in the bounds table. The upper bound depends on the initial weight. Refit if the change invalidates the previous fit.
+3. In `DGOptimizationBounds.cpp`, review `lowerLECGC`, `upperLECGC` and the `LEC_DGGC` entry in the bounds table. The upper bound depends on the initial weight. Repeat the optimization if the change invalidates the previous scaling factors.
 4. Rebuild with `cmake --build build -j 4`.
 
 For a new population or projection, follow the [CA1 SCA example](#adding-a-neuron-type-or-a-connection).
@@ -62,7 +62,7 @@ In `[optimizer]`, `max_iterations = 300` includes initialization as iteration 1.
 
 See [synaptic weights](../README.md#synaptic-weights) for the distinction between initial weights and optimized scaling factors. In the Run log, `baseline` denotes the initial weight, `scale` the scaling factor and `weight` their product.
 
-- **Reuse a fit.** Point `weights_file` at the complete export. Run verifies region, scale label, connection names, order and factor count. Verify the HDF5 checksum separately. Preserve the header and order lines. A log row alone will fail validation.
+- **Reuse optimized scaling factors.** Point `weights_file` at the complete export. Run verifies region, scale label, connection names, order and factor count. Use the connectivity HDF5 from the same experiment. Preserve the header and order lines. A log row alone will fail validation.
 - **Select another weight source.** `"baseline"` uses unit factors. `"compiled"` selects the legacy C++ vectors, supplied as all ones. Earlier executables used `"optimized"` for those compiled vectors. File-based factors only require a restart.
 
 ### Change the loss function
@@ -176,6 +176,6 @@ See the [C++ test guide](unittest/README.md#build-and-run) for the GoogleTest se
 
 For each figure, use the original connectivity, EC spike trains, optimized scaling factors and configuration for the corresponding experiment. Verify the measurement window, targets, parameter bounds and stopping tolerance against the archived run.
 
-Generated factor files are ignored by Git. Include the selected exports in the versioned data archive. Record the code revision, a clean userconn tag (or commit plus local patch), shared-library checksums, compiler and CUDA versions, hardware and backend, input checksums, both TOMLs, simulation seed, scaling factor file, analysis commands and expected metrics with tolerances. Archive the exact inputs before running the next stage. A fixed seed alone does not establish equivalence across hardware or across optimization and independent Run.
+Generated factor files are ignored by Git. Include the selected exports in the versioned data archive. Record the code revision, a clean userconn tag (or commit plus local patch), shared-library versions, compiler and CUDA versions, hardware and backend, input filenames, both TOMLs, simulation seed, scaling factor file, analysis commands and expected metrics with tolerances. Archive the exact inputs before running the next stage. A fixed seed alone does not establish equivalence across hardware or across optimization and independent Run.
 
 The [figure guide](../README.md#network-dynamics-and-spatial-firing) records the current coverage. The publication archive and project license are pending. For release, supply the versioned code and data access links, attribution and reuse terms, and a citation for the archived version. See the [Nature Communications code and data policy](https://www.nature.com/ncomms/editorial-policies/reporting-standards).

@@ -1,6 +1,6 @@
-# Entorhinal spike trains
+# Medial entorhinal cortex (MEC) spike train input
 
-For the trajectory and MEC grid-cell generator, follow [Entorhinal input](../README.md#entorhinal-input). To connect the recordings to DG, CA3 and CA1, see [Connectivity and spike files](../README.md#connectivity-and-spike-files).
+Use the [MEC generator](../README.md#generate-mec-spike-trains) to simulate the trajectory and generate grid cell spike trains for layers II and III. Supply lateral entorhinal cortex (LEC) spike trains separately. See [Connectivity and spike files](../README.md#connectivity-and-spike-files) for the DG, CA3 and CA1 inputs.
 
 ## Reference recordings
 
@@ -15,23 +15,7 @@ The recordings are external data. The [Run and Optimize configurations](../netwo
 
 CA1 requires a separate layer III LEC recording. The reference set lacks that file. The [candidate below](#related-workstation-files) has the expected neuron count, but its provenance is unconfirmed.
 
-DG Run records layer II EC activity to `results/spk_EC_LEC.dat` and `results/spk_EC_MEC.dat` for CA3. The [checksum manifest](EC_INPUTS.sha256) also includes an earlier 40-second `spk_EC_MEC.dat` recording (66,000 neurons, 45,428,300 bytes, last spike at 39,999 ms). DG Run can overwrite that file. Keep the original recordings separate.
-
-## Verify the Step 1 files
-
-From `HippoModel/network/`, use the following command for the three source recordings with known checksums. It maps the original names in the manifest to the Step 1 aliases. Expect three `OK` lines. This check excludes `LEC3.dat` and the DG output.
-
-```bash
-awk '
-  /  results\/spk_EC_LEC_1200sec\.dat$/ {print $1 "  inputs/LEC2.dat"}
-  /  results\/MEC_66000cells_/          {print $1 "  inputs/MEC2.dat"}
-  /  results\/MEC_128000cells_/         {print $1 "  inputs/MEC3.dat"}
-' ../entorhinal/EC_INPUTS.sha256 | sha256sum -c -
-```
-
-## Verify the original files
-
-To verify all four original recordings including the earlier DG output, run `sha256sum -c /absolute/path/to/HippoModel/entorhinal/EC_INPUTS.sha256` from the directory containing their original `results/` folder. Substitute the actual manifest path. The literal asterisk in the original MEC3 filename is part of the Linux filename. Quote it when creating symbolic links. A new simulation can produce a different digest.
+DG Run records layer II EC activity to `results/spk_EC_LEC.dat` and `results/spk_EC_MEC.dat` for CA3. Keep the original recordings in `inputs/` because a new DG run overwrites these output files. The asterisk in the original MEC3 filename is literal. Quote the filename when creating a symbolic link.
 
 ## Related workstation files
 

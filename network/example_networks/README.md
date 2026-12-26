@@ -26,11 +26,11 @@ poisson_rate_hz = 2.0
 
 Edit these entries in the [three templates](DG_small/config/) before launching a new trial to use the same drive for the baseline, search and fixed-weight simulation. Each DG input accepts either `poisson_rate_hz` (finite, 0–1000 Hz) or `file`. CA3 and CA1 require file inputs.
 
-### Fit and run the DG network
+### Optimize and run the DG network
 
 With `--optimize`, the script runs the single evaluation above, followed by two steps.
 
-1. [example_DG_optimize.toml](DG_small/config/example_DG_optimize.toml) starts a short Nelder–Mead fit. Initialization evaluates 68 vertices for 67 parameters. `max_iterations = 3` allows up to two more search iterations. Expect several minutes on CPU. Check `optimize/DG_training_scale5000/evaluations.csv` and `optimize/DG_best_scaling_factors(scale5000).txt`.
-2. [example_DG_run.toml](DG_small/config/example_DG_run.toml) loads that export into a fresh network and records 35 s. Check `run.log` for the weight table and `results/spk_DG_*.dat` for nine **output** recordings. Compare activity over 25–35 s with the optimizer's recording window. The fitted Run starts fresh, so the measurements can differ from the optimizer's best evaluation.
+1. [example_DG_optimize.toml](DG_small/config/example_DG_optimize.toml) starts a short Nelder–Mead optimization. Initialization evaluates 68 vertices for 67 parameters. `max_iterations = 3` allows up to two more search iterations. Expect several minutes on CPU. Check `optimize/DG_training_scale5000/evaluations.csv` and `optimize/DG_best_scaling_factors(scale5000).txt`.
+2. [example_DG_run.toml](DG_small/config/example_DG_run.toml) loads that export into a fresh network and records 35 s. Check `run.log` for the weight table and `results/spk_DG_*.dat` for nine **output** recordings. Compare activity over 25–35 s with the optimizer's recording window. The simulation with optimized scaling factors starts from a fresh network, so the measurements can differ from the optimizer's best evaluation.
 
 The script saves the resolved TOMLs, synthetic connectivity, reference spectrum and logs together. Paths in the saved TOMLs are relative to that trial directory. Use a new directory for each repeat to preserve the previous recordings.

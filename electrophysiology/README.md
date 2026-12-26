@@ -1,6 +1,6 @@
 # Single-neuron-level optimization of synaptic dynamics
 
-For each projection, the [preprint Methods](https://pmc.ncbi.nlm.nih.gov/articles/PMC13738966/) characterize a unitary PSP by its peak amplitude (AMP, mV) and half-height width (HHW, ms). Stage 1 constrains synaptic conductance and decay kinetics. Stage 2 adjusts conductances in the network while holding the kinetics fixed.
+[Stage 1](https://pmc.ncbi.nlm.nih.gov/articles/PMC13738966/) optimizes synaptic conductance and decay kinetics to match the half-height width (HHW, ms) and peak amplitude (AMP, mV) of a unitary postsynaptic potential (PSP). Stage 2 adjusts conductances in the network while holding the kinetics fixed.
 
 ## Interpreting the panels
 
@@ -12,16 +12,16 @@ Run the [MATLAB preview commands](../README.md#unitary-postsynaptic-potentials) 
 
 Both scripts use the PSP scale bars in [Fig. 3a,b](https://pmc.ncbi.nlm.nih.gov/articles/PMC13738966/figure/F3/), 0.5 mV vertically and 100 ms horizontally. Each PSP axis covers 200 ms. Large responses occupy additional vertical space at a constant voltage scale. Gray curves show the initial response where available. Red and blue curves show optimized excitatory and inhibitory responses. The intrinsic spike traces in the first column have their own axes.
 
-## Single-connection fitting example
+## Single-connection optimization example
 
-[optimize_Izhi_PSP.m](optimize_Izhi_PSP.m) specifies one target pair, 0.131 mV and 19.5 ms. It uses `lsqnonlin` and `MultiStart`. Check for both Optimization Toolbox and Global Optimization Toolbox before running. The MATLAB session needs one copy of the neuron helpers on its path.
+[optimize_Izhi_PSP.m](optimize_Izhi_PSP.m) uses `lsqnonlin` and `MultiStart` to optimize `tau_fast` and `Wt` for one connection. The example targets are `targeted_HHW = 19.5` ms and `targeted_amp = 0.131` mV. Check for both Optimization Toolbox and Global Optimization Toolbox before running. The MATLAB session needs one copy of the neuron helpers on its path.
 
 ```bash
 cd electrophysiology
 matlab -batch "addpath(fullfile(pwd,'InterRegion')); assert(exist('createOptimProblem','file') > 0,'Global Optimization Toolbox required'); rng(42,'twister'); optimize_Izhi_PSP"
 ```
 
-The seed above is an example. The function reports a fit to the console and displays its trajectory. It has no batch export. The validation environment stopped at `createOptimProblem`. Reconcile the following before using this example to reconstruct Stage 1.
+The seed above is an example. The function prints the optimized parameters and the resulting PSP amplitude and HHW, then plots the optimization trajectory. It has no batch export. The validation environment stopped at `createOptimProblem`. Reconcile the following before using this example to reconstruct Stage 1.
 
 | Quantity | Current example | Reference for reconstruction |
 | --- | --- | --- |
@@ -41,4 +41,4 @@ For all 67 DG and 61 CA3 projections the earlier initial weight multiplied by it
 
 The current CA3 initial weights agree with those in the earlier CA3 program. In DG, 60 current initial weights differ from those in the earlier program. Reusing its factors with the current initial weights changes the nominal weights. Use the [factor file](../network/README.md#use-network-optimized-synaptic-weights) from the matching network revision.
 
-For a complete reconstruction, retain each projection's experimental AMP and HHW, citation, cell parameters, holding potential, spike convention, fitted values, any adjustment to the initial weight, run identifier and final scaling factor. Confirm the nominal weight and any location-dependent modulation separately.
+For a complete reconstruction, retain each projection's experimental AMP and HHW, citation, cell parameters, holding potential, spike convention, optimized synaptic parameters, any adjustment to the initial weight, run identifier and final scaling factor. Confirm the nominal weight and any location-dependent modulation separately.

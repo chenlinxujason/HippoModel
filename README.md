@@ -49,7 +49,7 @@ HippoModel/
 └── requirements-figures.txt        Python dependencies for figure generation
 ```
 
-**Model inputs**  ·  [Stage 1 optimization](#single-neuron-level-optimization-of-synaptic-dynamics)  ·  [Anatomical connectivity](#generate-connectivity)  ·  [MEC spike trains](#generate-mec-spike-trains)
+**Model inputs**  ·  [Stage 1 optimization](#single-neuron-level-optimization-of-synaptic-dynamics)  ·  [Anatomical connectivity](#generate-connectivity)  ·  [MEC spike trains](#generate-mec-spike-trains)  ·  [LEC Poisson input](#lec-poisson-input)
 
 **Figures**  ·  [Connectivity matrices](#connectivity-matrices)  ·  [PSP matrices](#unitary-postsynaptic-potentials)  ·  [Network dynamics and spatial firing](#network-dynamics-and-spatial-firing)
 
@@ -117,7 +117,7 @@ Edit the existing keys for the region you want to run. Each executable checks th
 | Section | File | What to set |
 | --- | --- | --- |
 | `[paths.<Region>]` | Both | Set `connectivity_h5` to the HDF5 file. With `network_scale = "auto"`, the label comes from the final `_scaleN` in the filename. In the optimization file, set `target_psd_file` and `output_dir`. |
-| `[inputs.<Region>.<population>]` | Both | Set `file` to the spike train for that input population. |
+| `[inputs.<Region>.<population>]` | Both | Use `file` for recorded spike trains. DG also accepts `poisson_rate_hz` for either EC input. Choose one source per group. |
 | `[simulation]` | Both | Set `seed`, `num_gpus` and `integration_step`. To choose the backend, add `mode = "CPU"` or `mode = "GPU"` (default). |
 | `[run]` | Run | Set `run_time` in whole seconds (40 in the supplied file) and choose `weights` as described below. |
 | `[run.spike_monitor.<Region>]` | Run | Set a group to `"DEFAULT"` to write its spike file. Set it to `"NULL"` or omit it to skip recording. |
@@ -133,7 +133,7 @@ connectivity_h5 = "inputs/CA1EC_scale2_DGMC_scale5_data_divergence_scale10.h5"
 network_scale = "auto"
 ```
 
-Set the `file` keys in the selected TOML files as shown below. The four `inputs/` names are local aliases. For DG alone, supply just the first two recordings. If starting with CA3 or CA1, supply the upstream recordings listed for that region. The [EC input inventory](entorhinal/README.md) identifies the original files.
+For recorded inputs, set the `file` keys as shown below. The four `inputs/` names are local aliases. DG can use the first two recordings or [generate LEC spike trains directly in CARLsim6](#lec-poisson-input) alongside the MEC recording. If starting with CA3 or CA1, supply the upstream recordings listed for that region. The [EC input inventory](entorhinal/README.md) identifies the original files.
 
 | Input section | `file` | Supplied by |
 | --- | --- | --- |
@@ -419,7 +419,7 @@ Each panel has its own grayscale maximum. Density divides the contact count in a
 
 #### Generate MEC spike trains
 
-Use the [existing recordings](entorhinal/README.md) in [Step 1](#step-1-configuration) or activate the [Python environment](#python-setup) to generate MEC grid cell spike trains. The network requires separate lateral entorhinal cortex (LEC) recordings.
+Use the [existing recordings](entorhinal/README.md) in [Step 1](#step-1-configuration) or activate the [Python environment](#python-setup) to generate MEC grid cell spike trains. For lateral entorhinal cortex (LEC) neurons, use [Poisson input](#lec-poisson-input).
 
 1. Using only trusted files, put `gridMapCoefficients.pickle` and `gridCellTopography.pickle` in `entorhinal/`. In [test_GridCell_adjustmean.py](entorhinal/test_GridCell_adjustmean.py), point `fname_con` to the connectivity HDF5.
 2. Select one `IDrange_EC_MEC` line and set `N_MEC` to match. For the study network, use `MEC` with `66000` for layer II or `MEC3` with `128000` for layer III.
@@ -429,6 +429,22 @@ Use the [existing recordings](entorhinal/README.md) in [Step 1](#step-1-configur
 ```bash
 (cd entorhinal && python test_GridCell_adjustmean.py)
 ```
+
+</details>
+
+<details>
+<summary><strong>Lateral entorhinal cortex (LEC) Poisson spike train input</strong></summary>
+
+#### LEC Poisson input
+
+LEC neurons receive a constant mean firing rate and generate random spike trains in CARLsim6. For example, to generate layer II LEC spikes at 2.1 Hz per neuron, replace the `file` line in the existing `[inputs.DG.EC_LEC]` section of the Run or Optimize TOML with the rate setting below.
+
+```toml
+[inputs.DG.EC_LEC]
+poisson_rate_hz = 2.1
+```
+
+Keep `[inputs.DG.EC_MEC]` pointed at the MEC recording. In the Run TOML, set `EC_LEC = "DEFAULT"` under `[run.spike_monitor.DG]` so CA3 can replay `results/spk_EC_LEC.dat`. CA1 reads a separate layer III LEC spike file. See the [CARLsim6 example](entorhinal/README.md#generate-lec-poisson-spike-trains) for the C++ calls and layer sizes.
 
 </details>
 
